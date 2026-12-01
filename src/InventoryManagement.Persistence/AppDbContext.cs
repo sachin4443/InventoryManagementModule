@@ -53,6 +53,9 @@ public class AppDbContext : DbContext, IAppDbContext
         {
             var e = mb.Entity(type);
             e.ToTable(Pluralize(type.Name));
+            // Keys are generated client-side (Guid v7). Marking them as never store-generated lets EF treat
+            // entities discovered through navigations as Added instead of Modified.
+            e.Property(nameof(BaseEntity.Id)).ValueGeneratedNever();
             if (typeof(ITenantEntity).IsAssignableFrom(type))
             {
                 e.HasIndex(nameof(ITenantEntity.OrganisationId));
@@ -310,7 +313,7 @@ public class AppDbContext : DbContext, IAppDbContext
                     tenantEntity.OrganisationId = org.Value;
                 }
                 if (!bypass && org is not null && tenantEntity.OrganisationId != org)
-                    throw new UnauthorizedAccessException("Cross-organisation data modification is not allowed.");
+                    throw new UnauthorizedAccessException($"Cross-organisation data modification is not allowed ({entity.GetType().Name}).");
                 if (entry.State == EntityState.Modified && entry.Property(nameof(ITenantEntity.OrganisationId)).IsModified)
                     throw new UnauthorizedAccessException("Organisation ownership of a record cannot be changed.");
             }

@@ -59,8 +59,10 @@ public class ReferenceValidator(IAppDbContext db)
     {
         foreach (var prop in entity.GetType().GetProperties().Where(p => p.PropertyType == typeof(Guid) || p.PropertyType == typeof(Guid?)))
         {
-            if (!Map.TryGetValue(prop.Name, out var target)) continue;
-            if (prop.Name == "ParentId") continue;
+            // Prefer the declared navigation type (e.g. Asset.Category → AssetCategory), then the name map.
+            var nav = entity.GetType().GetProperty(prop.Name[..^2]);
+            var target = nav is not null && typeof(BaseEntity).IsAssignableFrom(nav.PropertyType) ? nav.PropertyType : Map.GetValueOrDefault(prop.Name);
+            if (target is null || prop.Name == "ParentId") continue;
             var value = prop.GetValue(entity) as Guid?;
             if (value is null || value == Guid.Empty)
             {

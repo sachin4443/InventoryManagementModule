@@ -59,7 +59,7 @@ export function PosPage() {
             <div className="col-md-4"><label className="form-label small">Customer</label><EntitySelect resource="customers" value={customerId} onChange={(v, row) => { setCustomerId(v); if (row?.customerType === 'Wholesale') setPriceList('Wholesale') }} /></div>
             <div className="col-md-4"><label className="form-label small">Price list</label><select className="form-select" value={priceList} onChange={(e) => setPriceList(e.target.value)}><option>Retail</option><option>Wholesale</option></select></div>
             <div className="col-md-8"><div className="input-group"><span className="input-group-text"><ScanBarcode size={16} /></span><input ref={ref} autoFocus className="form-control form-control-lg" placeholder="Scan barcode / type SKU and press Enter" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && scan()} aria-label="Scan" /></div></div>
-            <div className="col-md-4"><EntitySelect resource="products" value={null} placeholder="…or search product" onChange={(_, row) => row && add(row)} /></div>
+            <div className="col-md-4"><EntitySelect key={cart.length} resource="products" value={null} placeholder="…or search product" onChange={(_, row) => row && add(row)} /></div>
           </div></div>
           <div className="card"><div className="table-responsive"><table className="table mb-0 align-middle">
             <thead><tr><th>Item</th><th style={{ width: 150 }}>Qty</th><th className="text-end">Rate</th><th style={{ width: 90 }}>Disc %</th><th className="text-end">Amount</th><th></th></tr></thead>

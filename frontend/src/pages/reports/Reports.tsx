@@ -170,7 +170,7 @@ export function TallyPage() {
   const [test, setTest] = useState<any>(null)
   const [compat, setCompat] = useState<any>(null)
   const [maps, setMaps] = useState<any>(null)
-  const [mapType, setMapType] = useState('Supplier')
+  const [mapType, setMapType] = useState('supplier')
   const [tallyNames, setTallyNames] = useState<string[]>([])
   const [syncType, setSyncType] = useState('purchase-invoices')
   const [key, setKey] = useState(0)
@@ -201,13 +201,13 @@ export function TallyPage() {
       </div></div>}
       {tab === 'mappings' && (!maps ? <Skeleton /> : <div className="card"><div className="card-body">
         <div className="d-flex flex-wrap gap-2 mb-3">
-          <select className="form-select w-auto" value={mapType} onChange={(e) => setMapType(e.target.value)}>{Object.keys(maps).map((k) => <option key={k} value={k}>{k === 'StockItem' ? 'Stock items' : k === 'Gst' ? 'GST' : k === 'Voucher' ? 'Voucher types' : `${k}s`}</option>)}</select>
-          <button className="btn btn-outline-secondary" onClick={async () => { const t = mapType === 'StockItem' ? 'stockitems' : mapType === 'Godown' ? 'godowns' : mapType === 'Unit' ? 'units' : 'ledgers'; const r = await api.get<any>(`/tally/masters/${t}`); if (r.success) { setTallyNames(r.names); toast.success(`${r.names.length} names fetched from Tally`) } else toast.error(r.message) }}>Fetch names from Tally</button>
-          {can('tally', 'Edit') && <button className="btn btn-primary ms-auto" onClick={async () => { await api.put('/tally/mappings', Object.entries(maps).flatMap(([type, rows]: any) => rows.map((r: any) => ({ mappingType: type, localId: r.localId, localName: r.localName, tallyName: r.tallyName })))); toast.success('Mappings saved') }}>Save mappings</button>}
+          <select className="form-select w-auto" value={mapType} onChange={(e) => setMapType(e.target.value)}>{Object.keys(maps).map((k) => <option key={k} value={k}>{k === 'stockItem' ? 'Stock items' : k === 'gst' ? 'GST' : k === 'voucher' ? 'Voucher types' : `${k[0].toUpperCase()}${k.slice(1)}s`}</option>)}</select>
+          <button className="btn btn-outline-secondary" onClick={async () => { const t = mapType === 'stockItem' ? 'stockitems' : mapType === 'godown' ? 'godowns' : mapType === 'unit' ? 'units' : 'ledgers'; const r = await api.get<any>(`/tally/masters/${t}`); if (r.success) { setTallyNames(r.names); toast.success(`${r.names.length} names fetched from Tally`) } else toast.error(r.message) }}>Fetch names from Tally</button>
+          {can('tally', 'Edit') && <button className="btn btn-primary ms-auto" onClick={async () => { await api.put('/tally/mappings', Object.entries(maps).flatMap(([type, rows]: any) => rows.map((r: any) => ({ mappingType: type[0].toUpperCase() + type.slice(1), localId: r.localId, localName: r.localName, tallyName: r.tallyName })))); toast.success('Mappings saved') }}>Save mappings</button>}
         </div>
         <datalist id="tally-names">{tallyNames.map((n) => <option key={n} value={n} />)}</datalist>
         <table className="table table-sm"><thead><tr><th>Local</th><th>Tally name</th></tr></thead><tbody>
-          {maps[mapType].map((r: any, i: number) => <tr key={i}><td className="small">{r.localName}</td><td><input list="tally-names" className="form-control form-control-sm" value={r.tallyName} onChange={(e) => setMaps({ ...maps, [mapType]: maps[mapType].map((x: any, j: number) => j === i ? { ...x, tallyName: e.target.value } : x) })} /></td></tr>)}
+          {(maps[mapType] ?? []).map((r: any, i: number) => <tr key={i}><td className="small">{r.localName}</td><td><input list="tally-names" className="form-control form-control-sm" value={r.tallyName} onChange={(e) => setMaps({ ...maps, [mapType]: maps[mapType].map((x: any, j: number) => j === i ? { ...x, tallyName: e.target.value } : x) })} /></td></tr>)}
         </tbody></table>
       </div></div>)}
       {tab === 'sync' && <div className="card"><div className="card-body">

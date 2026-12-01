@@ -48,8 +48,11 @@ export function buildSchema(fields: FieldDef[]) {
       case 'email': s = f.required ? z.string().trim().email('Enter a valid email') : z.string().trim().email('Enter a valid email').or(z.literal('')).nullish(); break
       default: {
         let t = z.string().trim()
-        if (f.pattern) t = t.regex(f.pattern, f.patternMessage ?? `Invalid ${f.label}`)
-        s = f.required ? t.min(1, `${f.label} is required`) : f.pattern ? t.or(z.literal('')).nullish() : z.string().nullish()
+        if (f.required) t = t.min(1, `${f.label} is required`)
+        let checked: z.ZodTypeAny = t
+        if (f.pattern) { const re = f.pattern; checked = t.refine((v) => v === '' || re.test(v), f.patternMessage ?? `Invalid ${f.label}`) }
+        // Normalise null / numbers (e.g. select values) to strings before validating.
+        s = z.preprocess((v) => (v === null || v === undefined ? '' : typeof v === 'number' || typeof v === 'boolean' ? String(v) : v), checked)
       }
     }
     shape[f.name] = s

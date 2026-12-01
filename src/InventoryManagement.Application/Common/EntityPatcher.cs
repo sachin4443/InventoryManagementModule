@@ -23,6 +23,8 @@ public static class EntityPatcher
         Converters = { new JsonStringEnumConverter(allowIntegerValues: true) }
     };
 
+    private static readonly NullabilityInfoContext Nullability = new();
+
     public static bool IsScalar(Type t)
     {
         var u = Nullable.GetUnderlyingType(t) ?? t;
@@ -52,6 +54,11 @@ public static class EntityPatcher
                 if (jp.Value.ValueKind == JsonValueKind.Null || (jp.Value.ValueKind == JsonValueKind.String && jp.Value.GetString() == "" && target != typeof(string)))
                 {
                     if (target.IsValueType && underlying is null) continue; // cannot null a non-nullable value; ignore
+                    if (!target.IsValueType && Nullability.Create(prop).WriteState == NullabilityState.NotNull)
+                    {
+                        if (target == typeof(string)) { prop.SetValue(entity, ""); }
+                        continue; // non-nullable reference: keep a non-null value
+                    }
                     value = null;
                 }
                 else value = jp.Value.Deserialize(target, JsonOptions);

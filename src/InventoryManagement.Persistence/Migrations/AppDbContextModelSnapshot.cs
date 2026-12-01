@@ -25,7 +25,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ApprovalHistory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("Action")
@@ -74,7 +73,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ApprovalRequest", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("CompletedAt")
@@ -132,7 +130,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ApprovalStep", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -178,7 +175,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ApprovalWorkflow", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -221,7 +217,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Asset", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("AccumulatedDepreciation")
@@ -365,7 +360,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.AssetAssignment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("AssetId")
@@ -424,7 +418,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.AssetCategory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -491,7 +484,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.AssetDepreciation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -546,7 +538,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.AssetDisposal", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("AssetId")
@@ -600,7 +591,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.AssetMaintenance", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("AssetId")
@@ -658,7 +648,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.AssetTransfer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("AssetId")
@@ -715,7 +704,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Attachment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("ContentType")
@@ -767,7 +755,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.AuditLog", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Action")
@@ -821,7 +808,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.BackupRecord", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Checksum")
@@ -879,7 +865,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.BillOfMaterial", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -948,7 +933,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.BillOfMaterialItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("BillOfMaterialId")
@@ -994,7 +978,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Branch", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Address")
@@ -1064,7 +1047,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Brand", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -1116,7 +1098,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Budget", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -1176,7 +1157,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.BusinessType", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -1222,7 +1202,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Category", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -1282,7 +1261,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Customer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("BillingAddress")
@@ -1382,7 +1360,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.CustomerPayment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -1447,7 +1424,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.DeliveryChallan", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -1577,7 +1553,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.DeliveryChallanItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -1687,7 +1662,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Department", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -1752,7 +1726,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Designation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -1804,7 +1777,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.DocumentSequence", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1855,7 +1827,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.EmployeeProfile", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Address")
@@ -1944,7 +1915,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.GoodsReceipt", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -2068,7 +2038,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.GoodsReceiptItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -2182,7 +2151,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.IntegrationSetting", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<bool>("AutoSync")
@@ -2273,7 +2241,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.InventoryLevel", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -2313,7 +2280,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.LicenceActivation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2356,7 +2322,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.LicenceKey", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("ActivatedAt")
@@ -2450,7 +2415,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.LoginHistory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2497,7 +2461,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ModuleDefinition", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -2562,7 +2525,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ModuleTemplate", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("BusinessTypeId")
@@ -2611,7 +2573,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ModuleTemplateItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("AllowedActions")
@@ -2655,7 +2616,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Notification", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2711,7 +2671,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.NotificationTemplate", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Body")
@@ -2755,7 +2714,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Organisation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Address")
@@ -2897,7 +2855,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.OrganisationConfigurationSnapshot", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2933,7 +2890,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.OrganisationModule", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("AllowedActions")
@@ -2983,7 +2939,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.OrganisationSettings", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<bool>("AllowNegativeStock")
@@ -3084,7 +3039,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.OrganisationSubscription", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -3150,7 +3104,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Payment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -3208,7 +3161,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Product", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Barcode")
@@ -3364,7 +3316,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductBarcode", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Barcode")
@@ -3412,7 +3363,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductComponent", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("ComponentProductId")
@@ -3454,7 +3404,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductImage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -3497,7 +3446,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductSerialNumber", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("BatchNo")
@@ -3564,7 +3512,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductionMaterial", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -3614,7 +3561,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductionOrder", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BillOfMaterialId")
@@ -3737,7 +3683,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductionOutput", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("BatchNo")
@@ -3784,7 +3729,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductionScrap", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -3830,7 +3774,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseInvoice", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -3954,7 +3897,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseInvoiceItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -4064,7 +4006,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseOrder", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -4187,7 +4128,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseOrderItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -4297,7 +4237,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseQuotation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -4420,7 +4359,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseQuotationItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -4530,7 +4468,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseRequisition", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -4650,7 +4587,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseRequisitionItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -4760,7 +4696,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseReturn", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -4877,7 +4812,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.PurchaseReturnItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -4987,7 +4921,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.QualityInspection", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -5050,7 +4983,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -5108,7 +5040,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ReportExportJob", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("CompletedAt")
@@ -5166,7 +5097,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ReportTemplate", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("ConfigJson")
@@ -5226,7 +5156,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Role", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -5274,7 +5203,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.RolePermission", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("Actions")
@@ -5318,7 +5246,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesInvoice", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("BillingAddress")
@@ -5455,7 +5382,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesInvoiceItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -5565,7 +5491,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesOrder", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -5713,7 +5638,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesOrderItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -5823,7 +5747,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesQuotation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -5947,7 +5870,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesQuotationItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -6057,7 +5979,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesReturn", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -6188,7 +6109,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesReturnItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -6298,7 +6218,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockAdjustment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("AdjustmentType")
@@ -6413,7 +6332,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockAdjustmentItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -6523,7 +6441,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockAudit", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -6642,7 +6559,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockAuditItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -6752,7 +6668,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockBalance", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("AverageCost")
@@ -6818,7 +6733,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockBatch", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("BatchNo")
@@ -6898,7 +6812,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockEntry", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -7021,7 +6934,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockEntryItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -7131,7 +7043,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockReservation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -7195,7 +7106,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockTransaction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("BalanceAfter")
@@ -7310,7 +7220,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockTransfer", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("BranchId")
@@ -7430,7 +7339,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockTransferItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -7540,7 +7448,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SubscriptionPlan", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<bool>("AutoRenew")
@@ -7642,7 +7549,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Supplier", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Address")
@@ -7747,7 +7653,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SupplierPayment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -7812,7 +7717,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SystemSetting", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -7848,7 +7752,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.TallyMapping", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -7894,7 +7797,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.TallySyncLog", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("ContentHash")
@@ -7956,7 +7858,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.TaskAssignment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -7994,7 +7895,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.TaskComment", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Comment")
@@ -8038,7 +7938,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.TaskItem", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("ChecklistJson")
@@ -8095,7 +7994,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Unit", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")
@@ -8147,7 +8045,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.UnitConversion", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -8201,7 +8098,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.User", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("AccessFailedCount")
@@ -8302,7 +8198,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.UserPermission", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("Allow")
@@ -8349,7 +8244,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.UserPreference", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -8407,7 +8301,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.UserRole", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -8446,7 +8339,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.UserToken", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -8489,7 +8381,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.UserWarehouse", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -8528,7 +8419,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Warehouse", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Address")
@@ -8598,7 +8488,6 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.WarehouseLocation", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Code")

@@ -128,10 +128,10 @@ catch (Exception ex)
     app.Services.GetRequiredService<SetupTokenProvider>().EnsureToken();
 }
 
+app.UseSerilogRequestLogging(o => o.GetLevel = (ctx, _, ex) => ctx.Response.StatusCode >= 500 ? Serilog.Events.LogEventLevel.Error : Serilog.Events.LogEventLevel.Debug);
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
 if (!app.Environment.IsDevelopment()) app.UseHsts();
-app.UseSerilogRequestLogging(o => o.GetLevel = (ctx, _, ex) => ex is not null || ctx.Response.StatusCode >= 500 ? Serilog.Events.LogEventLevel.Error : Serilog.Events.LogEventLevel.Debug);
 app.UseSwagger();
 app.UseSwaggerUI(c => { c.SwaggerEndpoint("/swagger/v1/swagger.json", "Inventory Management API v1"); c.DocumentTitle = "Inventory Management API"; });
 app.UseCors();

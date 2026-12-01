@@ -229,6 +229,7 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
         return new { doc.Id, doc.Number };
     }
 
+    private static readonly NullabilityInfoContext Nullability = new();
     private static readonly PropertyInfo[] InputProps = typeof(DocumentInput).GetProperties().Where(p => p.Name != nameof(DocumentInput.Items)).ToArray();
 
     protected virtual async Task ApplyInputAsync(TDoc doc, DocumentInput input, AccessContext access, CancellationToken ct)
@@ -240,6 +241,7 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
             var value = ip.GetValue(input);
             var targetType = target.PropertyType;
             if (value is null && targetType.IsValueType && Nullable.GetUnderlyingType(targetType) is null) continue;
+            if (value is null && !targetType.IsValueType && Nullability.Create(target).WriteState == NullabilityState.NotNull) continue;
             target.SetValue(doc, value);
         }
         if (input.DocumentDate is { } dd) doc.DocumentDate = dd;
@@ -408,7 +410,8 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
             Items = doc.Items.Where(i => i.Quantity - i.ProcessedQuantity > 0).Select(i => new
             {
                 SourceLineId = i.Id, i.ProductId, ProductName = i.Product?.Name, i.Description, i.UnitId, Quantity = i.Quantity - i.ProcessedQuantity, i.Rate,
-                i.DiscountPercent, i.TaxPercent, i.BatchNo, i.ExpiryDate, i.ManufacturingDate, i.SerialNumbers
+                i.DiscountPercent, i.TaxPercent, i.BatchNo, i.ExpiryDate, i.ManufacturingDate, i.SerialNumbers,
+                TrackBatch = i.Product?.TrackBatch ?? false, TrackSerial = i.Product?.TrackSerial ?? false, TrackExpiry = i.Product?.TrackExpiry ?? false
             })
         };
     }
