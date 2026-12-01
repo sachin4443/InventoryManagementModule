@@ -77,8 +77,16 @@ Auth: setup, login (org-branded), forgot/reset password, verify email. Root: das
 |---|---|
 | Backend xUnit (unit + integration on PostgreSQL) | 30 / 30 passed |
 | Frontend Vitest | 9 / 9 passed |
-| Browser acceptance workflow (Playwright, spec §26 steps 1–24 incl. screenshots) | See latest run below |
+| Browser acceptance workflow (Playwright, spec §26 steps 1–24 on a fresh install started with `run.sh`, 78 screenshots) | 1 / 1 passed (2.7 min) |
 | Smoke: every root and organisation menu page rendered without console/API errors | 72 / 72 pages |
+
+## Bugs found and fixed by the automated runs
+
+* Null JSON values on non-nullable string columns (plans, sales orders) → 500; patcher now keeps non-null defaults.
+* Child rows added through navigations were treated as *Modified* (client-side GUID keys) → keys marked never store-generated.
+* Asset category reference validated against product categories → validator now uses navigation types.
+* Select inputs with numeric values blocked form submission → schema normalises values.
+* Tally mappings tab crashed on camelCase keys; Swagger generation failed on the file-upload action → both fixed.
 
 ## Known issues / limitations
 

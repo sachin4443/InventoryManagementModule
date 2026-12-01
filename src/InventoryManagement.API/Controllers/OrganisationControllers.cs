@@ -408,11 +408,19 @@ public class FilesController(IAppDbContext db, IFileStorage storage, ICurrentUse
         [".xls"] = "application/vnd.ms-excel", [".xlsx"] = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", [".csv"] = "text/csv", [".txt"] = "text/plain"
     };
 
-    [HttpPost, RequestSizeLimit(21_000_000)]
-    public async Task<object> Upload([FromForm] IFormFile file, [FromForm] string entityType, [FromForm] Guid? entityId, CancellationToken ct)
+    public class UploadForm
     {
+        public IFormFile? File { get; set; }
+        public string EntityType { get; set; } = "";
+        public Guid? EntityId { get; set; }
+    }
+
+    [HttpPost, RequestSizeLimit(21_000_000), Consumes("multipart/form-data")]
+    public async Task<object> Upload([FromForm] UploadForm form, CancellationToken ct)
+    {
+        var file = form.File!; var entityType = form.EntityType; var entityId = form.EntityId;
         var access = await permissions.CurrentAsync(ct);
-        if (file is null || file.Length == 0) throw AppException.Validation("file", "Choose a file.");
+        if (form.File is null || file.Length == 0) throw AppException.Validation("file", "Choose a file.");
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         var isImage = ImageTypes.ContainsKey(ext);
         if (!isImage && !DocTypes.ContainsKey(ext)) throw AppException.Validation("file", "File type not allowed. Allowed: images (png, jpg, gif, webp, ico) and documents (pdf, doc, docx, xls, xlsx, csv, txt).");

@@ -567,7 +567,7 @@ test('complete acceptance workflow with documentation screenshots', async ({ pag
   await page.fill('textarea', key.token)
   await shot(page, 'subscription-activation')
   await page.click('button:has-text("Activate licence")')
-  await expect(page.locator('.Toastify', { hasText: 'activated' })).toBeVisible()
+  await expect(page.locator('.Toastify__toast', { hasText: 'activated' })).toBeVisible()
   await page.reload(); await page.waitForLoadState('networkidle')
   await shot(page, 'subscription-renewed')
 
