@@ -306,7 +306,9 @@ public class OrganisationSettingsService(IAppDbContext db, PermissionService per
     {
         await permissions.CurrentAsync(ct);
         var org = await db.Set<Organisation>().AsNoTracking().FirstAsync(o => o.Id == OrgId, ct);
-        return new { org.Name, org.LogoUrl, org.FaviconUrl, org.PrimaryColor, org.SecondaryColor, org.SidebarColor, org.HeaderColor, org.ButtonColor, org.DefaultTheme, org.LoginBannerText, org.AllowCustomBranding };
+        var s = await db.Set<OrganisationSettings>().AsNoTracking().FirstOrDefaultAsync(ct);
+        return new { org.Name, org.Code, org.LogoUrl, org.FaviconUrl, org.PrimaryColor, org.SecondaryColor, org.SidebarColor, org.HeaderColor, org.ButtonColor, org.DefaultTheme, org.LoginBannerText, org.AllowCustomBranding,
+            org.Currency, org.TimeZone, DateFormat = s?.DateFormat ?? "dd-MM-yyyy", BusinessTypeId = org.BusinessTypeId };
     }
 
     public async Task UpdateBrandingAsync(JsonElement body, CancellationToken ct)
