@@ -51,7 +51,7 @@ public interface IJwtTokenService
 
 public record LicencePayload(
     string Lid, Guid Org, string OrgCode, Guid Plan, string PlanCode, DateTime Start, DateTime? Exp,
-    int Users, int Branches, int Warehouses, string[] Modules, DateTime Iat);
+    int Users, int Branches, int Warehouses, string[] Modules, DateTime Iat, Dictionary<string, int>? Seats = null);
 
 public interface ILicenceSigner
 {
@@ -117,6 +117,6 @@ public interface IExportService
     byte[] ToCsv(ReportData data);
     byte[] ToXlsx(ReportData data);
     byte[] ToPdf(ReportData data, ExportBranding branding);
-    byte[] DocumentPdf(Domain.Entities.DocumentBase document, string title, ExportBranding branding, string? partyName, string? partyDetails, IReadOnlyDictionary<Guid, string> productNames);
+    byte[] DocumentPdf(Domain.Entities.DocumentBase document, string title, ExportBranding branding, string? partyName, string? partyDetails, IReadOnlyDictionary<Guid, string> productNames, string? complianceNote = null, string? qrPayload = null);
     List<Dictionary<string, string?>> ReadTable(Stream stream, string fileName);
 }

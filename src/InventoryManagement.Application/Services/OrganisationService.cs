@@ -156,6 +156,8 @@ public class OrganisationService(
         admin.PasswordHash = auth.HashPassword(admin, req.Admin.Password);
         db.Set<User>().Add(admin);
         db.Set<UserRole>().Add(new UserRole { OrganisationId = org.Id, UserId = admin.Id, RoleId = roles.GetValueOrDefault(DefaultRoleCatalog.AdminCode)?.Id ?? roles.Values.First().Id });
+        foreach (var product in (JsonSerializer.Deserialize<Dictionary<string, int>>(plan.ProductSeatsJson) ?? new()).Where(p => p.Value > 0))
+            db.Set<UserLicenceSeat>().Add(new UserLicenceSeat { OrganisationId = org.Id, UserId = admin.Id, ProductCode = product.Key });
         db.Set<EmployeeProfile>().Add(new EmployeeProfile
         {
             OrganisationId = org.Id, UserId = admin.Id, EmployeeCode = "EMP-0001", FullName = admin.FullName, Email = admin.Email, Mobile = admin.Mobile,
@@ -195,7 +197,8 @@ public class OrganisationService(
         OrganisationId = orgId, PlanId = plan.Id, StartDate = start,
         EndDate = plan.IsFree || plan.IsLifetime ? null : explicitEnd ?? ComputeEnd(plan, start),
         GraceDays = plan.GraceDays, Status = plan.TrialDays > 0 && !plan.IsFree ? SubscriptionStatus.Trial : SubscriptionStatus.Active, IsCurrent = true,
-        MaxUsers = plan.MaxUsers, MaxBranches = plan.MaxBranches, MaxWarehouses = plan.MaxWarehouses, MaxProducts = plan.MaxProducts
+        MaxUsers = plan.MaxUsers, MaxBranches = plan.MaxBranches, MaxWarehouses = plan.MaxWarehouses, MaxProducts = plan.MaxProducts,
+        ProductSeatsJson = plan.ProductSeatsJson
     };
 
     public static DateTime? ComputeEnd(SubscriptionPlan plan, DateTime start)
@@ -396,6 +399,7 @@ public class OrganisationService(
         sub.Notes = notes;
         db.Set<OrganisationSubscription>().Add(sub);
         await db.SaveChangesAsync(ct);
+        await LicenceSeatService.TrimAsync(db, orgId, JsonSerializer.Deserialize<Dictionary<string, int>>(plan.ProductSeatsJson) ?? new(), ct);
         permissions.InvalidateOrganisation(orgId);
     }
 

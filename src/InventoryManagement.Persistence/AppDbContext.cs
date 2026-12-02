@@ -31,7 +31,7 @@ public class AppDbContext : DbContext, IAppDbContext
         typeof(AuditLog), typeof(LoginHistory), typeof(RefreshToken), typeof(Notification), typeof(StockTransaction),
         typeof(StockBalance), typeof(StockBatch), typeof(DocumentSequence), typeof(UserToken), typeof(TallySyncLog),
         typeof(ReportExportJob), typeof(LicenceActivation), typeof(UserPreference), typeof(ProductSerialNumber),
-        typeof(BackupRecord), typeof(SystemSetting)
+        typeof(BackupRecord), typeof(SystemSetting), typeof(JournalLine), typeof(AttendanceRecord), typeof(Payslip), typeof(BomOperation), typeof(SubcontractMaterial)
     };
 
     private static readonly string[] SensitiveProperties = { "PasswordHash", "Token", "TokenHash", "SecurityStamp", "SmtpPasswordEncrypted", "SmsApiKeyEncrypted", "LicenceKey" };
@@ -222,6 +222,73 @@ public class AppDbContext : DbContext, IAppDbContext
         mb.Entity<IntegrationSetting>().HasIndex(x => new { x.OrganisationId, x.Provider }).IsUnique();
         mb.Entity<TallyMapping>().HasIndex(x => new { x.OrganisationId, x.MappingType, x.LocalName }).IsUnique();
         mb.Entity<TallySyncLog>().HasIndex(x => new { x.OrganisationId, x.DocumentType, x.DocumentId });
+
+        // ---- Licensing ----
+        mb.Entity<UserLicenceSeat>().HasIndex(x => new { x.UserId, x.ProductCode }).IsUnique();
+        mb.Entity<UserLicenceSeat>().HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+
+        // ---- GST compliance ----
+        mb.Entity<GstComplianceSetting>().HasIndex(x => x.OrganisationId).IsUnique();
+        mb.Entity<EInvoiceRecord>().HasIndex(x => new { x.OrganisationId, x.DocumentType, x.DocumentId });
+        mb.Entity<EInvoiceRecord>().HasIndex(x => x.Irn);
+        mb.Entity<EwayBill>().HasIndex(x => new { x.OrganisationId, x.DocumentType, x.DocumentId });
+        mb.Entity<EwayBill>().HasIndex(x => x.EwbNo);
+
+        // ---- Subcontracting ----
+        mb.Entity<SubcontractOrder>().HasIndex(x => new { x.OrganisationId, x.Number }).IsUnique();
+        mb.Entity<SubcontractOrder>().HasOne(x => x.Supplier).WithMany().HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<SubcontractOrder>().HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<SubcontractOrder>().HasOne<Warehouse>().WithMany().HasForeignKey(x => x.WarehouseId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<SubcontractOrder>().HasOne<Warehouse>().WithMany().HasForeignKey(x => x.JobWorkerWarehouseId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<SubcontractOrder>().HasOne<BillOfMaterial>().WithMany().HasForeignKey(x => x.BillOfMaterialId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<SubcontractOrder>().HasMany(x => x.Materials).WithOne().HasForeignKey(x => x.SubcontractOrderId).OnDelete(DeleteBehavior.Cascade);
+        mb.Entity<SubcontractMaterial>().HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<SubcontractMovement>().HasOne<SubcontractOrder>().WithMany().HasForeignKey(x => x.SubcontractOrderId).OnDelete(DeleteBehavior.Cascade);
+        mb.Entity<SubcontractMovement>().HasIndex(x => new { x.OrganisationId, x.Number }).IsUnique();
+
+        // ---- Routing ----
+        UniqueCode<WorkCenter>(mb, x => x.Code);
+        mb.Entity<BomOperation>().HasOne<BillOfMaterial>().WithMany().HasForeignKey(x => x.BillOfMaterialId).OnDelete(DeleteBehavior.Cascade);
+        mb.Entity<BomOperation>().HasOne(x => x.WorkCenter).WithMany().HasForeignKey(x => x.WorkCenterId).OnDelete(DeleteBehavior.SetNull);
+        mb.Entity<ProductionOperation>().HasOne<ProductionOrder>().WithMany().HasForeignKey(x => x.ProductionOrderId).OnDelete(DeleteBehavior.Cascade);
+        mb.Entity<ProductionOperation>().HasOne(x => x.WorkCenter).WithMany().HasForeignKey(x => x.WorkCenterId).OnDelete(DeleteBehavior.SetNull);
+
+        // ---- Finance ----
+        UniqueCode<Account>(mb, x => x.Code);
+        mb.Entity<Account>().HasOne<Account>().WithMany().HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<Account>().HasIndex(x => new { x.OrganisationId, x.SystemCode });
+        mb.Entity<JournalEntry>().HasMany(x => x.Lines).WithOne().HasForeignKey(x => x.JournalEntryId).OnDelete(DeleteBehavior.Cascade);
+        mb.Entity<JournalEntry>().HasIndex(x => new { x.OrganisationId, x.Number }).IsUnique();
+        mb.Entity<JournalEntry>().HasIndex(x => new { x.OrganisationId, x.PostingKey }).IsUnique().HasFilter("\"PostingKey\" IS NOT NULL");
+        mb.Entity<JournalEntry>().HasIndex(x => new { x.OrganisationId, x.EntryDate });
+        mb.Entity<JournalEntry>().HasIndex(x => new { x.SourceType, x.SourceId });
+        mb.Entity<JournalLine>().HasOne(x => x.Account).WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<JournalLine>().HasIndex(x => new { x.OrganisationId, x.AccountId });
+        mb.Entity<JournalLine>().HasIndex(x => new { x.PartyType, x.PartyId });
+        mb.Entity<FinanceSetting>().HasIndex(x => x.OrganisationId).IsUnique();
+        mb.Entity<SupplierPayment>().HasOne<Account>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<CustomerPayment>().HasOne<Account>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
+
+        // ---- CRM ----
+        mb.Entity<Lead>().HasIndex(x => new { x.OrganisationId, x.Number }).IsUnique().HasFilter("\"IsDeleted\" = false");
+        mb.Entity<Lead>().HasIndex(x => new { x.OrganisationId, x.Status });
+        mb.Entity<Opportunity>().HasIndex(x => new { x.OrganisationId, x.Number }).IsUnique().HasFilter("\"IsDeleted\" = false");
+        mb.Entity<Opportunity>().HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<Opportunity>().HasOne<Lead>().WithMany().HasForeignKey(x => x.LeadId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<CrmActivity>().HasIndex(x => new { x.EntityType, x.EntityId });
+
+        // ---- HRMS ----
+        mb.Entity<Holiday>().HasIndex(x => new { x.OrganisationId, x.HolidayDate });
+        UniqueCode<LeaveType>(mb, x => x.Code);
+        mb.Entity<LeaveApplication>().HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<LeaveApplication>().HasOne(x => x.LeaveType).WithMany().HasForeignKey(x => x.LeaveTypeId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<LeaveApplication>().HasIndex(x => new { x.OrganisationId, x.Number }).IsUnique();
+        mb.Entity<AttendanceRecord>().HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Cascade);
+        mb.Entity<AttendanceRecord>().HasIndex(x => new { x.EmployeeId, x.AttendanceDate }).IsUnique();
+        mb.Entity<SalaryStructure>().HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<PayrollRun>().HasIndex(x => new { x.OrganisationId, x.Year, x.Month }).IsUnique();
+        mb.Entity<PayrollRun>().HasMany(x => x.Payslips).WithOne().HasForeignKey(x => x.PayrollRunId).OnDelete(DeleteBehavior.Cascade);
+        mb.Entity<Payslip>().HasOne(x => x.Employee).WithMany().HasForeignKey(x => x.EmployeeId).OnDelete(DeleteBehavior.Restrict);
     }
 
     private static void UniqueCode<T>(ModelBuilder mb, Expression<Func<T, object?>> prop) where T : MasterEntity

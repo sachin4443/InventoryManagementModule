@@ -22,6 +22,96 @@ namespace InventoryManagement.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Account", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccountType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("BankAccountNo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("BankName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Ifsc")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsBank")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsCash")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsGroup")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("OpeningBalance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SystemCode")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("OrganisationId", "Code")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.HasIndex("OrganisationId", "SystemCode");
+
+                    b.ToTable("Accounts", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ApprovalHistory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -752,6 +842,62 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("Attachments", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.AttendanceRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AttendanceDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CheckIn")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CheckOut")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsPaidLeave")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("WorkHours")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("EmployeeId", "AttendanceDate")
+                        .IsUnique();
+
+                    b.ToTable("AttendanceRecords", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.AuditLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -973,6 +1119,58 @@ namespace InventoryManagement.Persistence.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("BillOfMaterialItems", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.BomOperation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BillOfMaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("RunMinutesPerUnit")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("SetupMinutes")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("WorkCenterId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BillOfMaterialId");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("WorkCenterId");
+
+                    b.ToTable("BomOperations", (string)null);
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Branch", b =>
@@ -1258,6 +1456,77 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("Categories", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.CrmActivity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ActivityDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ActivityType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDone")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("NextFollowUpAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Outcome")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("OwnerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("EntityType", "EntityId");
+
+                    b.ToTable("CrmActivities", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Customer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1362,6 +1631,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AccountId")
+                        .HasColumnType("uuid");
+
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
@@ -1409,6 +1681,8 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AccountId");
+
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("OrganisationId");
@@ -1434,6 +1708,14 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("Channel")
                         .HasColumnType("integer");
@@ -1461,6 +1743,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -1471,6 +1760,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1494,6 +1789,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<string>("ShippingAddress")
                         .HasColumnType("text");
 
@@ -1512,6 +1811,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -1562,6 +1864,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1587,6 +1905,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -1618,6 +1947,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -1630,6 +1967,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -1824,6 +2165,86 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("DocumentSequences", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.EInvoiceRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AckDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AckNo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CancelReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DocumentNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Irn")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ResponseJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SignedInvoice")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SignedQrCode")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Irn");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "DocumentType", "DocumentId");
+
+                    b.ToTable("EInvoiceRecords", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.EmployeeProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1912,6 +2333,158 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("EmployeeProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.EwayBill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CancelReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("DistanceKm")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DocumentNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DocumentType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("EwbDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EwbNo")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ResponseJson")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SubSupplyType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SupplyType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("TotalValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime?>("TransDocDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TransDocNo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TransMode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TransporterId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TransporterName")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ValidUpto")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("VehicleNo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("VehicleType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EwbNo");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "DocumentType", "DocumentId");
+
+                    b.ToTable("EwayBills", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.FinanceSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("AutoPostDocuments")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("DefaultBankAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("DefaultCashAccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("LockDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId")
+                        .IsUnique();
+
+                    b.ToTable("FinanceSettings", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.GoodsReceipt", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1925,6 +2498,14 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1946,9 +2527,16 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<decimal>("InvoicedQuantity")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Number")
                         .IsRequired()
@@ -1960,6 +2548,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1978,6 +2572,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
@@ -1999,6 +2597,9 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("SupplierInvoiceNo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SupplierStateCode")
                         .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
@@ -2047,6 +2648,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -2072,6 +2689,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -2107,6 +2735,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -2119,6 +2755,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -2146,6 +2786,120 @@ namespace InventoryManagement.Persistence.Migrations
                     b.HasIndex("UnitId");
 
                     b.ToTable("GoodsReceiptItems", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.GstComplianceSetting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ApiPasswordEncrypted")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ApiUsername")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ClientId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ClientSecretEncrypted")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("EInvoiceEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("EwayBillEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("EwayBillThreshold")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("GspBaseUrl")
+                        .HasColumnType("text");
+
+                    b.Property<string>("LastTestMessage")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("LastTestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId")
+                        .IsUnique();
+
+                    b.ToTable("GstComplianceSettings", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Holiday", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("HolidayDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsOptional")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "HolidayDate");
+
+                    b.ToTable("Holidaies", (string)null);
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.IntegrationSetting", b =>
@@ -2277,6 +3031,385 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("InventoryLevels", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.JournalEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("EntryDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsAutomatic")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Narration")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PostingKey")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ReversalOfId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceNumber")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SourceType")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("TotalCredit")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TotalDebit")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("VoucherType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "EntryDate");
+
+                    b.HasIndex("OrganisationId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex("OrganisationId", "PostingKey")
+                        .IsUnique()
+                        .HasFilter("\"PostingKey\" IS NOT NULL");
+
+                    b.HasIndex("SourceType", "SourceId");
+
+                    b.ToTable("JournalEntries", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.JournalLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BankReference")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ClearedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Credit")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("Debit")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<Guid>("JournalEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Narration")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PartyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PartyType")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("JournalEntryId");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "AccountId");
+
+                    b.HasIndex("PartyType", "PartyId");
+
+                    b.ToTable("JournalLines", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Lead", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("text");
+
+                    b.Property<string>("City")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CompanyName")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ConvertedCustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ConvertedOpportunityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("ExpectedValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LostReason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Mobile")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("NextFollowUpAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("OwnerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Requirement")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("State")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "Number")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.HasIndex("OrganisationId", "Status");
+
+                    b.ToTable("Leads", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.LeaveApplication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Days")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DecisionComment")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("FromDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("HalfDay")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("LeaveTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ToDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("LeaveTypeId");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("LeaveApplications", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.LeaveType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("AnnualQuota")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("CarryForward")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("MaxCarryForward")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "Code")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.ToTable("LeaveTypes", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.LicenceActivation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2367,6 +3500,10 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<Guid>("PlanId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("ProductSeatsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<Guid?>("ReissuedFromId")
                         .HasColumnType("uuid");
@@ -2709,6 +3846,97 @@ namespace InventoryManagement.Persistence.Migrations
                     b.HasIndex("OrganisationId");
 
                     b.ToTable("NotificationTemplates", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Opportunity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpectedCloseDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("ExpectedValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("LeadId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LostReason")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("OwnerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Probability")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<Guid?>("SalesOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SalesQuotationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("LeadId");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "Number")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.ToTable("Opportunities", (string)null);
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Organisation", b =>
@@ -3080,6 +4308,10 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<Guid>("PlanId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ProductSeatsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -3158,6 +4390,173 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("Payments", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.PayrollRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("JournalEntryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PaymentJournalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("TotalDeductions")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TotalEmployerContribution")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TotalGross")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TotalNet")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "Year", "Month")
+                        .IsUnique();
+
+                    b.ToTable("PayrollRuns", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Payslip", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Basic")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("EsiEmployee")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("EsiEmployer")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("Gross")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("Hra")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("LopDays")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("MonthDays")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("NetPay")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("OtherAllowance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("OtherDeduction")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("PaidDays")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<Guid>("PayrollRunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("PfEmployee")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("PfEmployer")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("ProfessionalTax")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SpecialAllowance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("Tds")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TotalDeductions")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("PayrollRunId");
+
+                    b.ToTable("Payslips", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3171,6 +4570,10 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -3558,6 +4961,79 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("ProductionMaterials", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductionOperation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("ActualMinutes")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CompletedQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("Cost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Operator")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("PlannedMinutes")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<Guid>("ProductionOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("WorkCenterId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("ProductionOrderId");
+
+                    b.HasIndex("WorkCenterId");
+
+                    b.ToTable("ProductionOperations", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductionOrder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3785,6 +5261,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -3808,6 +5292,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -3822,6 +5313,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("PaidAmount")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -3840,6 +5337,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
@@ -3861,6 +5362,9 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("SupplierInvoiceNo")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SupplierStateCode")
                         .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
@@ -3906,6 +5410,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -3931,6 +5451,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -3962,6 +5493,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -3974,6 +5513,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -4017,6 +5560,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4040,6 +5591,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -4051,7 +5609,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
                     b.Property<string>("PaymentTerms")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
@@ -4071,6 +5635,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<string>("ShippingAddress")
                         .HasColumnType("text");
@@ -4093,6 +5661,9 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<Guid?>("SupplierId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -4137,6 +5708,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4162,6 +5749,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -4193,6 +5791,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -4205,6 +5811,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -4248,6 +5858,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4271,6 +5889,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsSelected")
                         .HasColumnType("boolean");
 
@@ -4284,6 +5909,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -4303,6 +5934,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
 
@@ -4321,6 +5956,9 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<Guid?>("SupplierId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -4368,6 +6006,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4393,6 +6047,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -4424,6 +6089,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -4436,6 +6109,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -4479,6 +6156,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4499,6 +6184,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -4509,6 +6201,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -4534,6 +6232,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
 
@@ -4552,6 +6254,9 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<Guid?>("SupplierId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -4596,6 +6301,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4621,6 +6342,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -4652,6 +6384,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -4664,6 +6404,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -4707,6 +6451,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4727,6 +6479,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -4737,6 +6496,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -4759,6 +6524,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
 
@@ -4777,6 +6546,9 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<Guid?>("SupplierId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -4821,6 +6593,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -4846,6 +6634,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -4877,6 +6676,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -4889,6 +6696,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -5243,6 +7054,99 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("RolePermissions", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.SalaryStructure", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("BankAccountNo")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Basic")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("EffectiveFrom")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("EsiApplicable")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("EsiNumber")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("Hra")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Ifsc")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("OtherAllowance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("OtherDeduction")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Pan")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("PfApplicable")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("ProfessionalTax")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SpecialAllowance")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TdsMonthly")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Uan")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.ToTable("SalaryStructures", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesInvoice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5259,6 +7163,14 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("Channel")
                         .HasColumnType("integer");
@@ -5289,6 +7201,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -5304,7 +7223,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
                     b.Property<string>("PlaceOfSupply")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
@@ -5329,6 +7254,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<string>("ShippingAddress")
                         .HasColumnType("text");
 
@@ -5347,6 +7276,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -5391,6 +7323,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -5416,6 +7364,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -5447,6 +7406,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -5459,6 +7426,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -5505,6 +7476,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("Carrier")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<int>("Channel")
                         .HasColumnType("integer");
 
@@ -5543,6 +7522,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -5556,6 +7542,12 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<int>("PackageCount")
                         .HasColumnType("integer");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -5579,6 +7571,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime?>("ShippedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -5600,6 +7596,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -5647,6 +7646,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -5672,6 +7687,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -5703,6 +7729,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -5715,6 +7749,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -5758,6 +7796,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<int>("Channel")
                         .HasColumnType("integer");
 
@@ -5784,6 +7830,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -5794,6 +7847,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -5817,6 +7876,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
 
@@ -5832,6 +7895,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -5879,6 +7945,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -5904,6 +7986,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -5935,6 +8028,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -5947,6 +8048,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -5990,6 +8095,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<int>("Channel")
                         .HasColumnType("integer");
 
@@ -6019,6 +8132,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -6029,6 +8149,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -6059,6 +8185,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
 
@@ -6074,6 +8204,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -6118,6 +8251,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -6143,6 +8292,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -6174,6 +8334,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -6186,6 +8354,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -6232,6 +8404,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -6252,6 +8432,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -6262,6 +8449,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -6284,6 +8477,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
 
@@ -6299,6 +8496,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -6341,6 +8541,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -6366,6 +8582,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -6397,6 +8624,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -6409,6 +8644,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -6455,6 +8694,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -6475,7 +8722,14 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<bool>("IsCycleCount")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsInterState")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Number")
@@ -6488,6 +8742,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -6507,6 +8767,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
 
@@ -6522,6 +8786,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -6568,6 +8835,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -6593,6 +8876,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -6624,6 +8918,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -6636,6 +8938,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -6823,6 +9129,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -6849,6 +9163,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("IssuedTo")
                         .HasColumnType("text");
 
@@ -6862,6 +9183,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -6881,6 +9208,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
 
@@ -6899,6 +9230,9 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<Guid?>("SupplierId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -6943,6 +9277,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -6968,6 +9318,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -6999,6 +9360,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -7011,6 +9380,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -7231,6 +9604,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<decimal>("CessTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -7254,6 +9635,13 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
+                    b.Property<decimal>("IgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<bool>("IsInterState")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("text");
@@ -7264,6 +9652,12 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("OtherCharges")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("PartyGstin")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PlaceOfSupplyCode")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("PostedAt")
                         .HasColumnType("timestamp with time zone");
@@ -7286,6 +9680,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<decimal>("SgstTotal")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceDocumentId")
                         .HasColumnType("uuid");
 
@@ -7301,6 +9699,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("SupplierStateCode")
+                        .HasColumnType("text");
 
                     b.Property<decimal>("TaxTotal")
                         .HasPrecision(18, 4)
@@ -7348,6 +9749,22 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("BatchNo")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("CessAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CessRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("CgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -7373,6 +9790,17 @@ namespace InventoryManagement.Persistence.Migrations
 
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("HsnCode")
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("IgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("IgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
 
                     b.Property<int>("LineNo")
                         .HasColumnType("integer");
@@ -7404,6 +9832,14 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<string>("SerialNumbers")
                         .HasColumnType("text");
 
+                    b.Property<decimal>("SgstAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SgstRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
                     b.Property<Guid?>("SourceLineId")
                         .HasColumnType("uuid");
 
@@ -7416,6 +9852,10 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("numeric(18,4)");
 
                     b.Property<decimal>("TaxPercent")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("TaxableValue")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
 
@@ -7443,6 +9883,228 @@ namespace InventoryManagement.Persistence.Migrations
                     b.HasIndex("UnitId");
 
                     b.ToTable("StockTransferItems", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.SubcontractMaterial", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("ConsumedQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("QuantityPerUnit")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("RequiredQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("ReturnedQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("SentQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<Guid>("SubcontractOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("SubcontractOrderId");
+
+                    b.ToTable("SubcontractMaterials", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.SubcontractMovement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("LinesJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("MovementDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MovementType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SubcontractOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("VehicleNo")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("SubcontractOrderId");
+
+                    b.HasIndex("OrganisationId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("SubcontractMovements", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.SubcontractOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BillOfMaterialId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("JobWorkerWarehouseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("MaterialCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("PlannedQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("PurchaseInvoiceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("ReceivedQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<decimal>("ServiceCost")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<decimal>("ServiceRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("SupplierId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BillOfMaterialId");
+
+                    b.HasIndex("JobWorkerWarehouseId");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.HasIndex("OrganisationId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("SubcontractOrders", (string)null);
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SubscriptionPlan", b =>
@@ -7518,6 +10180,10 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("ProductSeatsJson")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("RenewalRules")
                         .HasColumnType("text");
@@ -7655,6 +10321,9 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AccountId")
+                        .HasColumnType("uuid");
+
                     b.Property<decimal>("Amount")
                         .HasPrecision(18, 4)
                         .HasColumnType("numeric(18,4)");
@@ -7701,6 +10370,8 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
 
                     b.HasIndex("OrganisationId");
 
@@ -8195,6 +10866,43 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.UserLicenceSeat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("UserId", "ProductCode")
+                        .IsUnique();
+
+                    b.ToTable("UserLicenceSeats", (string)null);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.UserPermission", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8540,6 +11248,79 @@ namespace InventoryManagement.Persistence.Migrations
                     b.ToTable("WarehouseLocations", (string)null);
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.WorkCenter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("CapacityHoursPerDay")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("CostPerHour")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrganisationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrganisationId");
+
+                    b.HasIndex("OrganisationId", "Code")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.ToTable("WorkCenters", (string)null);
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Account", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ApprovalHistory", b =>
                 {
                     b.HasOne("InventoryManagement.Domain.Entities.ApprovalRequest", null)
@@ -8722,6 +11503,23 @@ namespace InventoryManagement.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.AttendanceRecord", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.EmployeeProfile", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.BillOfMaterial", b =>
                 {
                     b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
@@ -8760,6 +11558,28 @@ namespace InventoryManagement.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.BomOperation", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.BillOfMaterial", null)
+                        .WithMany()
+                        .HasForeignKey("BillOfMaterialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.WorkCenter", "WorkCenter")
+                        .WithMany()
+                        .HasForeignKey("WorkCenterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("WorkCenter");
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Branch", b =>
@@ -8805,6 +11625,15 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.CrmActivity", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Customer", b =>
                 {
                     b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
@@ -8816,6 +11645,11 @@ namespace InventoryManagement.Persistence.Migrations
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.CustomerPayment", b =>
                 {
+                    b.HasOne("InventoryManagement.Domain.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("InventoryManagement.Domain.Entities.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
@@ -8927,6 +11761,15 @@ namespace InventoryManagement.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.EInvoiceRecord", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.EmployeeProfile", b =>
                 {
                     b.HasOne("InventoryManagement.Domain.Entities.Branch", "Branch")
@@ -8967,6 +11810,24 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Navigation("Designation");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.EwayBill", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.FinanceSetting", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.GoodsReceipt", b =>
@@ -9023,7 +11884,100 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.GstComplianceSetting", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Holiday", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.IntegrationSetting", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.JournalEntry", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.JournalLine", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.JournalEntry", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("JournalEntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Lead", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.LeaveApplication", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.EmployeeProfile", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.LeaveType", "LeaveType")
+                        .WithMany()
+                        .HasForeignKey("LeaveTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("LeaveType");
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.LeaveType", b =>
                 {
                     b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
                         .WithMany()
@@ -9086,6 +12040,27 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasForeignKey("OrganisationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Opportunity", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Lead", null)
+                        .WithMany()
+                        .HasForeignKey("LeadId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Organisation", b =>
@@ -9160,6 +12135,38 @@ namespace InventoryManagement.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Organisation");
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.PayrollRun", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.Payslip", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.EmployeeProfile", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.PayrollRun", null)
+                        .WithMany("Payslips")
+                        .HasForeignKey("PayrollRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Product", b =>
@@ -9294,6 +12301,28 @@ namespace InventoryManagement.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductionOperation", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.ProductionOrder", null)
+                        .WithMany()
+                        .HasForeignKey("ProductionOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.WorkCenter", "WorkCenter")
+                        .WithMany()
+                        .HasForeignKey("WorkCenterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("WorkCenter");
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ProductionOrder", b =>
@@ -9691,6 +12720,23 @@ namespace InventoryManagement.Persistence.Migrations
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.SalaryStructure", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.EmployeeProfile", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SalesInvoice", b =>
@@ -10205,6 +13251,86 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.SubcontractMaterial", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.SubcontractOrder", null)
+                        .WithMany("Materials")
+                        .HasForeignKey("SubcontractOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.SubcontractMovement", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.SubcontractOrder", null)
+                        .WithMany()
+                        .HasForeignKey("SubcontractOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.SubcontractOrder", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.BillOfMaterial", null)
+                        .WithMany()
+                        .HasForeignKey("BillOfMaterialId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("JobWorkerWarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Supplier");
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Supplier", b =>
                 {
                     b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
@@ -10216,6 +13342,11 @@ namespace InventoryManagement.Persistence.Migrations
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.SupplierPayment", b =>
                 {
+                    b.HasOne("InventoryManagement.Domain.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
                         .WithMany()
                         .HasForeignKey("OrganisationId")
@@ -10341,6 +13472,23 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Navigation("Organisation");
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.UserLicenceSeat", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryManagement.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.UserPermission", b =>
                 {
                     b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
@@ -10442,6 +13590,15 @@ namespace InventoryManagement.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.WorkCenter", b =>
+                {
+                    b.HasOne("InventoryManagement.Domain.Entities.Organisation", null)
+                        .WithMany()
+                        .HasForeignKey("OrganisationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ApprovalRequest", b =>
                 {
                     b.Navigation("History");
@@ -10467,6 +13624,11 @@ namespace InventoryManagement.Persistence.Migrations
                     b.Navigation("Items");
                 });
 
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.JournalEntry", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
             modelBuilder.Entity("InventoryManagement.Domain.Entities.ModuleTemplate", b =>
                 {
                     b.Navigation("Items");
@@ -10475,6 +13637,11 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Organisation", b =>
                 {
                     b.Navigation("Settings");
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.PayrollRun", b =>
+                {
+                    b.Navigation("Payslips");
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.Product", b =>
@@ -10559,6 +13726,11 @@ namespace InventoryManagement.Persistence.Migrations
             modelBuilder.Entity("InventoryManagement.Domain.Entities.StockTransfer", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("InventoryManagement.Domain.Entities.SubcontractOrder", b =>
+                {
+                    b.Navigation("Materials");
                 });
 
             modelBuilder.Entity("InventoryManagement.Domain.Entities.TaskItem", b =>

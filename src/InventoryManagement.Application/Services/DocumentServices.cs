@@ -112,6 +112,7 @@ public class DocumentDeps(IAppDbContext db, ICurrentUser current, PermissionServ
     public StockService Stock => stock; public NumberingService Numbering => numbering; public ReferenceValidator References => references;
     public ApprovalService Approvals => approvals; public NotificationService Notifications => notifications; public IExportService Exporter => exporter;
     public DocumentRegistry Registry => sp.GetRequiredService<DocumentRegistry>();
+    public IEnumerable<IDocumentPostingHook> Hooks => sp.GetServices<IDocumentPostingHook>();
 }
 
 public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumentService, IApprovalTarget
@@ -268,6 +269,7 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
                 DocumentId = doc.Id, LineNo = lineNo, ProductId = product.Id, Description = li.Description ?? product.Name, UnitId = li.UnitId ?? product.UnitId,
                 Quantity = li.Quantity, Rate = li.Rate ?? DefaultRate(product, doc), DiscountPercent = li.DiscountPercent,
                 TaxPercent = Capabilities.Pricing ? li.TaxPercent ?? product.GstRate : 0,
+                CessRate = Capabilities.Pricing ? product.CessRate : 0, HsnCode = product.HsnCode,
                 BatchNo = string.IsNullOrWhiteSpace(li.BatchNo) ? null : li.BatchNo.Trim(), ManufacturingDate = li.ManufacturingDate, ExpiryDate = li.ExpiryDate,
                 SerialNumbers = string.IsNullOrWhiteSpace(li.SerialNumbers) ? null : string.Join(",", StockService.ParseSerials(li.SerialNumbers)),
                 LocationId = li.LocationId, SourceLineId = li.SourceLineId, SystemQuantity = li.SystemQuantity, Direction = li.Direction >= 0 ? 1 : -1
@@ -278,6 +280,7 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
             doc.Items.Add(line);
             Db.Set<TLine>().Add(line);
         }
+        await ResolveGstContextAsync(doc, ct);
         ComputeTotals(doc);
         await deps.References.ValidateAsync(doc, ct);
         await ValidatePartyAsync(doc, ct);
@@ -297,8 +300,28 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
         var gross = l.Quantity * l.Rate;
         l.DiscountAmount = Math.Round(gross * l.DiscountPercent / 100m, 2);
         var taxable = gross - l.DiscountAmount;
+        l.TaxableValue = Math.Round(taxable, 2);
         l.TaxAmount = Math.Round(taxable * l.TaxPercent / 100m, 2);
-        l.Amount = Math.Round(taxable + l.TaxAmount, 2);
+        l.CessAmount = Math.Round(taxable * l.CessRate / 100m, 2);
+        l.Amount = Math.Round(taxable + l.TaxAmount + l.CessAmount, 2);
+    }
+
+    /// <summary>Determines supplier state, place of supply and inter-/intra-state supply for GST.</summary>
+    protected async Task ResolveGstContextAsync(TDoc doc, CancellationToken ct)
+    {
+        var org = await Db.Set<Organisation>().AsNoTracking().FirstAsync(o => o.Id == deps.Current.OrganisationId, ct);
+        string? ourGstin = org.Gstin, ourState = org.State;
+        if (doc.BranchId is { } bid && await Db.Set<Branch>().AsNoTracking().FirstOrDefaultAsync(b => b.Id == bid, ct) is { } br && !string.IsNullOrWhiteSpace(br.Gstin))
+        { ourGstin = br.Gstin; ourState = br.State ?? ourState; }
+        var ourCode = GstCalculator.StateCode(ourGstin, ourState);
+        string? partyCode = null; string? partyGstin = null;
+        if (typeof(TDoc).GetProperty("SupplierId")?.GetValue(doc) is Guid sid && await Db.Set<Supplier>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == sid, ct) is { } sup)
+        { partyGstin = sup.Gstin; partyCode = GstCalculator.StateCode(sup.Gstin, sup.State); doc.SupplierStateCode = partyCode; doc.PlaceOfSupplyCode = ourCode; }
+        else if (typeof(TDoc).GetProperty("CustomerId")?.GetValue(doc) is Guid cid && await Db.Set<Customer>().AsNoTracking().FirstOrDefaultAsync(x => x.Id == cid, ct) is { } cus)
+        { partyGstin = cus.Gstin; partyCode = GstCalculator.StateCode(cus.Gstin, cus.State); doc.SupplierStateCode = ourCode; doc.PlaceOfSupplyCode = partyCode ?? ourCode; }
+        else { doc.SupplierStateCode = ourCode; doc.PlaceOfSupplyCode = ourCode; }
+        doc.PartyGstin = partyGstin;
+        doc.IsInterState = ourCode is not null && partyCode is not null && ourCode != partyCode;
     }
 
     public static void ComputeTotals(DocumentBase doc)
@@ -306,7 +329,8 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
         var lines = doc.GetLines().ToList();
         doc.SubTotal = Math.Round(lines.Sum(l => l.Quantity * l.Rate), 2);
         doc.DiscountTotal = lines.Sum(l => l.DiscountAmount);
-        doc.TaxTotal = lines.Sum(l => l.TaxAmount);
+        GstCalculator.Apply(doc);
+        doc.TaxTotal = lines.Sum(l => l.TaxAmount) + doc.CessTotal;
         doc.GrandTotal = Math.Round(lines.Sum(l => l.Amount) + doc.OtherCharges, 2);
     }
 
@@ -368,6 +392,7 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
             doc.PostedBy = deps.Current.UserId;
             await OnPostedAsync(doc, ct);
             await Db.SaveChangesAsync(ct);
+            foreach (var hook in deps.Hooks) await hook.AfterPostAsync(Key, doc, ct);
             return (object)new { doc.Id, doc.Number, doc.Status };
         }, ct);
     }
@@ -431,6 +456,7 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
                 await deps.Stock.ReverseAsync(Key, doc.Id, $"Cancelled: {reason}", ct);
                 await ApplySourceAsync(doc, -1, ct);
                 await OnCancelPostedAsync(doc, ct);
+                foreach (var hook in deps.Hooks) await hook.AfterCancelAsync(Key, doc, ct);
             }
             await deps.Approvals.CancelPendingAsync(Key, doc.Id, ct);
             doc.Status = DocumentStatus.Cancelled;
@@ -459,7 +485,15 @@ public abstract class DocumentService<TDoc, TLine>(DocumentDeps deps) : IDocumen
         var names = doc.Items.Where(i => i.Product != null).ToDictionary(i => i.ProductId, i => i.Product!.Name + " (" + i.Product.Code + ")");
         var branding = new ExportBranding(org.Name, org.LogoUrl, org.PrimaryColor, string.Join(", ", new[] { org.Address, org.City, org.State }.Where(x => !string.IsNullOrWhiteSpace(x))), org.Gstin);
         var title = Capabilities.Title.EndsWith("ies") ? Capabilities.Title[..^3] + "y" : Capabilities.Title.TrimEnd('s');
-        return (deps.Exporter.DocumentPdf(doc, title, branding, partyName, partyDetails, names), $"{doc.Number.Replace('/', '-')}.pdf");
+        var einv = await Db.Set<EInvoiceRecord>().AsNoTracking().Where(r => r.DocumentId == doc.Id && r.Status == "Generated").FirstOrDefaultAsync(ct);
+        var ewb = await Db.Set<EwayBill>().AsNoTracking().Where(r => r.DocumentId == doc.Id && r.Status == "Generated").FirstOrDefaultAsync(ct);
+        var note = string.Join("\n", new[]
+        {
+            einv is null ? null : $"IRN: {einv.Irn}\nAck No: {einv.AckNo}   Ack Date: {einv.AckDate:dd-MM-yyyy HH:mm}",
+            ewb is null ? null : $"E-Way Bill: {ewb.EwbNo}   Valid upto: {ewb.ValidUpto:dd-MM-yyyy}   Vehicle: {ewb.VehicleNo}",
+            doc.PlaceOfSupplyCode is null ? null : $"Place of supply: {GstCalculator.StateName(doc.PlaceOfSupplyCode) ?? doc.PlaceOfSupplyCode} ({doc.PlaceOfSupplyCode}){(doc.IsInterState ? " – inter-state (IGST)" : "")}"
+        }.Where(x => x != null));
+        return (deps.Exporter.DocumentPdf(doc, title, branding, partyName, partyDetails, names, string.IsNullOrEmpty(note) ? null : note, einv?.SignedQrCode ?? einv?.Irn), $"{doc.Number.Replace('/', '-')}.pdf");
     }
 
     // Helpers for subclasses

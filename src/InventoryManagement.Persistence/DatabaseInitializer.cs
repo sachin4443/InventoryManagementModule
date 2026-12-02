@@ -185,6 +185,25 @@ public static class SystemSeeder
                 db.Add(t);
             }
 
+        // Template upgrades: add modules introduced in newer versions to the default templates (never removes admin choices).
+        const int templateVersion = 2;
+        var versionSetting = await db.Set<SystemSetting>().FirstOrDefaultAsync(x => x.Key == "Templates.Version");
+        if (versionSetting is null || int.Parse(versionSetting.Value ?? "1") < templateVersion)
+        {
+            await db.SaveChangesAsync();
+            var defaults = await db.Set<ModuleTemplate>().Include(t => t.Items).Include(t => t.BusinessType).Include(t => t.InventoryLevel).Where(t => t.IsDefault).ToListAsync();
+            foreach (var t in defaults)
+            {
+                var wanted = TemplateCatalog.ModulesFor(t.BusinessType!.Code, t.InventoryLevel!.Rank);
+                var order = t.Items.Count == 0 ? 0 : t.Items.Max(i => i.SortOrder) + 1;
+                foreach (var code in wanted.Where(c => t.Items.All(i => i.ModuleCode != c)))
+                    db.Add(new ModuleTemplateItem { ModuleTemplateId = t.Id, ModuleCode = code, SortOrder = order++, AllowedActions = ModuleCatalog.ByCode[code].Actions });
+            }
+            if (versionSetting is null) db.Add(new SystemSetting { Key = "Templates.Version", Value = templateVersion.ToString() });
+            else versionSetting.Value = templateVersion.ToString();
+            logger.LogInformation("Module templates upgraded to version {Version}", templateVersion);
+        }
+
         if (!await db.Set<SubscriptionPlan>().AnyAsync(p => p.IsFree))
         {
             db.Add(new SubscriptionPlan

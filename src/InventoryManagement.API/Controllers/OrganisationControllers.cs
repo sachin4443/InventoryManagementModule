@@ -242,7 +242,7 @@ public class SubscriptionController(SubscriptionService subscriptions, LicenceSe
 [Route("api/v1/reports")]
 public class ReportsController(ReportService reports, IExportService exporter, IAppDbContext db, ICurrentUser current, PermissionService permissions, IFileStorage storage) : ControllerBase
 {
-    [HttpGet] public async Task<object> Catalogue(CancellationToken ct) { await permissions.DemandAsync("reports", PermissionAction.View, ct); return reports.Catalogue(); }
+    [HttpGet] public async Task<object> Catalogue(CancellationToken ct) => await reports.CatalogueAsync(ct);
 
     [HttpPost("{code}/run")]
     public Task<ReportData> Run(string code, ReportFilter filter, CancellationToken ct) => reports.RunAsync(code, filter, ct);

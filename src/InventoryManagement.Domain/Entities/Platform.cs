@@ -184,6 +184,8 @@ public class SubscriptionPlan : BaseEntity
     /// <summary>JSON array of enabled module codes; empty array = all modules allowed by organisation configuration.</summary>
     public string EnabledModulesJson { get; set; } = "[]";
     public string EnabledFeaturesJson { get; set; } = "[]";
+    /// <summary>Named-user seats per licence product, e.g. {"FINANCE":2}. Products not listed are not seat-limited.</summary>
+    public string ProductSeatsJson { get; set; } = "{}";
     public string SupportLevel { get; set; } = "Email";
     public int TrialDays { get; set; }
     public int GraceDays { get; set; } = 7;
@@ -210,6 +212,7 @@ public class OrganisationSubscription : TenantEntity
     public int MaxBranches { get; set; }
     public int MaxWarehouses { get; set; }
     public int MaxProducts { get; set; }
+    public string ProductSeatsJson { get; set; } = "{}";
     public string? Notes { get; set; }
 }
 
@@ -226,6 +229,7 @@ public class LicenceKey : BaseEntity
     public int AllowedBranches { get; set; }
     public int AllowedWarehouses { get; set; }
     public string AllowedModulesJson { get; set; } = "[]";
+    public string ProductSeatsJson { get; set; } = "{}";
     public LicenceStatus Status { get; set; } = LicenceStatus.Generated;
     /// <summary>Signed token (payload.signature, ECDSA P-256 / SHA-256).</summary>
     public string Token { get; set; } = "";

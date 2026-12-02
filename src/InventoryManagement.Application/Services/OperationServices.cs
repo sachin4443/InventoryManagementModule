@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InventoryManagement.Application.Services;
 
 // ================= Assets =================
-public class AssetService(IAppDbContext db, PermissionService permissions, ApprovalService approvals, NotificationService notifications, ICurrentUser current) : IApprovalTarget
+public class AssetService(IAppDbContext db, PermissionService permissions, ApprovalService approvals, NotificationService notifications, ICurrentUser current, FinanceService finance) : IApprovalTarget
 {
     public record AssignInput(Guid AssetId, Guid? EmployeeId, Guid? DepartmentId, DateTime? ExpectedReturnDate, string? Remarks);
     public record ReturnInput(string? Condition, string? Remarks);
@@ -162,6 +162,7 @@ public class AssetService(IAppDbContext db, PermissionService permissions, Appro
             created++; total += amount;
         }
         await db.SaveChangesAsync(ct);
+        await finance.PostDepreciationAsync(periodEnd, total, ct);
         return new { assetsProcessed = created, totalDepreciation = total, periodEnd };
     }
 
@@ -195,7 +196,7 @@ public class ProductionService(IAppDbContext db, PermissionService permissions, 
     public record BomItemInput(Guid ProductId, decimal Quantity, decimal ScrapPercent);
     public record OrderInput(ProductionJobType JobType, Guid? BillOfMaterialId, Guid ProductId, Guid? CustomerId, decimal PlannedQuantity, Guid WarehouseId, Guid OutputWarehouseId,
         DateTime? StartDate, DateTime? DueDate, decimal LabourCost, decimal OverheadCost, decimal QuotedPrice, string? Specifications, string? Notes, List<BomItemInput>? Materials);
-    public record CompleteInput(decimal Quantity, decimal ScrapQuantity, decimal RejectedQuantity, string? BatchNo, string? ScrapReason, string? Inspector, string? QcNotes);
+    public record CompleteInput(decimal Quantity, decimal ScrapQuantity, decimal RejectedQuantity, string? BatchNo, string? ScrapReason, string? Inspector, string? QcNotes, bool Partial = false);
 
     private static string ModuleFor(ProductionJobType t) => t == ProductionJobType.Production ? "production-orders" : "job-orders";
 
@@ -269,7 +270,8 @@ public class ProductionService(IAppDbContext db, PermissionService permissions, 
             outputs = await db.Set<ProductionOutput>().Where(x => x.ProductionOrderId == id).ToListAsync(ct),
             scrap = await db.Set<ProductionScrap>().Where(x => x.ProductionOrderId == id).ToListAsync(ct),
             inspections = await db.Set<QualityInspection>().Where(x => x.ProductionOrderId == id).ToListAsync(ct),
-            transactions = await db.Set<StockTransaction>().Where(t => t.ReferenceId == id).OrderBy(t => t.CreatedAt).ToListAsync(ct)
+            transactions = await db.Set<StockTransaction>().Where(t => t.ReferenceId == id).OrderBy(t => t.CreatedAt).ToListAsync(ct),
+            operations = await db.Set<ProductionOperation>().Include(x => x.WorkCenter).Where(x => x.ProductionOrderId == id).OrderBy(x => x.Sequence).ToListAsync(ct)
         };
     }
 
@@ -293,6 +295,13 @@ public class ProductionService(IAppDbContext db, PermissionService permissions, 
             order.Materials = bom.Items.Select(i => new ProductionMaterial { ProductId = i.ProductId, RequiredQuantity = Math.Round(i.Quantity * factor * (1 + i.ScrapPercent / 100m), 4) }).ToList();
             if (order.LabourCost == 0) order.LabourCost = bom.LabourCost * factor;
             if (order.OverheadCost == 0) order.OverheadCost = bom.OverheadCost * factor;
+            var ops = await db.Set<BomOperation>().Where(x => x.BillOfMaterialId == bomId).OrderBy(x => x.Sequence).ToListAsync(ct);
+            foreach (var op in ops)
+                db.Set<ProductionOperation>().Add(new ProductionOperation
+                {
+                    ProductionOrderId = order.Id, Sequence = op.Sequence, Name = op.Name, WorkCenterId = op.WorkCenterId,
+                    PlannedMinutes = Math.Round(op.SetupMinutes + op.RunMinutesPerUnit * input.PlannedQuantity, 2)
+                });
         }
         else if (input.Materials is { Count: > 0 })
             order.Materials = input.Materials.Select(m => new ProductionMaterial { ProductId = m.ProductId, RequiredQuantity = m.Quantity }).ToList();
@@ -356,7 +365,10 @@ public class ProductionService(IAppDbContext db, PermissionService permissions, 
             if (input.ScrapQuantity < 0 || input.RejectedQuantity < 0) throw AppException.Validation("scrapQuantity", "Quantities cannot be negative.");
             o.TotalCost = o.MaterialCost + o.LabourCost + o.OverheadCost;
             var goodQty = input.Quantity;
-            o.UnitCost = Math.Round(o.TotalCost / goodQty, 4);
+            var capitalised = await db.Set<ProductionOutput>().Where(x => x.ProductionOrderId == o.Id).SumAsync(x => (decimal?)(x.Quantity * x.UnitCost), ct) ?? 0;
+            var closing = !input.Partial || o.ProducedQuantity + goodQty >= o.PlannedQuantity;
+            // Partial output is valued at the planned unit cost; the final output absorbs the remaining cost.
+            o.UnitCost = closing ? Math.Round(Math.Max(0, o.TotalCost - capitalised) / goodQty, 4) : Math.Round(o.TotalCost / o.PlannedQuantity, 4);
             var seq = await db.Set<ProductionOutput>().CountAsync(x => x.ProductionOrderId == o.Id, ct);
             await stock.PostAsync(new StockReference("production-orders", o.Id, o.Number, DateTime.UtcNow, "Finished goods receipt"),
                 new[] { new StockMovement(o.ProductId, o.OutputWarehouseId, goodQty, +1, StockTransactionType.PRODUCTION_OUTPUT, o.UnitCost, input.BatchNo ?? o.Number, DateTime.UtcNow, KeySuffix: $"O{seq}") }, ct);
@@ -369,8 +381,7 @@ public class ProductionService(IAppDbContext db, PermissionService permissions, 
                 Result = input.RejectedQuantity == 0 ? InspectionResult.Passed : InspectionResult.PartiallyPassed, Inspector = input.Inspector, Notes = input.QcNotes
             });
             o.ProducedQuantity += goodQty; o.ScrapQuantity += input.ScrapQuantity; o.RejectedQuantity += input.RejectedQuantity;
-            o.Status = ProductionStatus.Completed;
-            o.CompletedAt = DateTime.UtcNow;
+            if (closing) { o.Status = ProductionStatus.Completed; o.CompletedAt = DateTime.UtcNow; }
             await db.SaveChangesAsync(ct);
             return (object)new { o.Id, o.Status, o.TotalCost, o.UnitCost, o.ProducedQuantity };
         }, ct);
@@ -395,9 +406,9 @@ public class ProductionService(IAppDbContext db, PermissionService permissions, 
 }
 
 // ================= Payments =================
-public class PaymentService(IAppDbContext db, PermissionService permissions, NumberingService numbering)
+public class PaymentService(IAppDbContext db, PermissionService permissions, NumberingService numbering, FinanceService finance)
 {
-    public record PaymentInput(Guid PartyId, Guid? InvoiceId, DateTime? PaymentDate, decimal Amount, string Mode, string? Reference, string? Notes);
+    public record PaymentInput(Guid PartyId, Guid? InvoiceId, DateTime? PaymentDate, decimal Amount, string Mode, string? Reference, string? Notes, Guid? AccountId = null);
 
     public async Task<object> ListSupplierAsync(ListQuery q, CancellationToken ct)
     {
@@ -423,9 +434,11 @@ public class PaymentService(IAppDbContext db, PermissionService permissions, Num
             if (inv.PaidAmount + input.Amount > inv.GrandTotal) throw AppException.Validation("amount", $"Amount exceeds invoice balance {inv.GrandTotal - inv.PaidAmount:0.00}.");
             inv.PaidAmount += input.Amount;
         }
-        var p = new SupplierPayment { Number = await numbering.NextAsync("supplier-payments", ct: ct), SupplierId = input.PartyId, PurchaseInvoiceId = input.InvoiceId, PaymentDate = input.PaymentDate ?? DateTime.UtcNow, Amount = input.Amount, Mode = input.Mode, Reference = input.Reference, Notes = input.Notes };
+        var p = new SupplierPayment { Number = await numbering.NextAsync("supplier-payments", ct: ct), SupplierId = input.PartyId, PurchaseInvoiceId = input.InvoiceId, PaymentDate = input.PaymentDate ?? DateTime.UtcNow, Amount = input.Amount, Mode = input.Mode, Reference = input.Reference, Notes = input.Notes, AccountId = input.AccountId };
+        if (input.AccountId is not null) await finance.PaymentAccountAsync(input.AccountId, input.Mode, ct);
         db.Set<SupplierPayment>().Add(p);
         await db.SaveChangesAsync(ct);
+        await finance.PostSupplierPaymentAsync(p, ct);
         return p;
     }
 
@@ -441,9 +454,11 @@ public class PaymentService(IAppDbContext db, PermissionService permissions, Num
             if (inv.PaidAmount + input.Amount > inv.GrandTotal) throw AppException.Validation("amount", $"Amount exceeds invoice balance {inv.GrandTotal - inv.PaidAmount:0.00}.");
             inv.PaidAmount += input.Amount;
         }
-        var p = new CustomerPayment { Number = await numbering.NextAsync("customer-payments", ct: ct), CustomerId = input.PartyId, SalesInvoiceId = input.InvoiceId, PaymentDate = input.PaymentDate ?? DateTime.UtcNow, Amount = input.Amount, Mode = input.Mode, Reference = input.Reference, Notes = input.Notes };
+        var p = new CustomerPayment { Number = await numbering.NextAsync("customer-payments", ct: ct), CustomerId = input.PartyId, SalesInvoiceId = input.InvoiceId, PaymentDate = input.PaymentDate ?? DateTime.UtcNow, Amount = input.Amount, Mode = input.Mode, Reference = input.Reference, Notes = input.Notes, AccountId = input.AccountId };
+        if (input.AccountId is not null) await finance.PaymentAccountAsync(input.AccountId, input.Mode, ct);
         db.Set<CustomerPayment>().Add(p);
         await db.SaveChangesAsync(ct);
+        await finance.PostCustomerPaymentAsync(p, ct);
         return p;
     }
 
@@ -455,6 +470,7 @@ public class PaymentService(IAppDbContext db, PermissionService permissions, Num
         p.IsCancelled = true;
         if (p.PurchaseInvoiceId is { } iid) { var inv = await db.Set<PurchaseInvoice>().FirstAsync(i => i.Id == iid, ct); inv.PaidAmount -= p.Amount; }
         await db.SaveChangesAsync(ct);
+        await finance.ReverseSourceAsync("supplier-payments", p.Id, "Payment cancelled", ct);
     }
 
     public async Task CancelCustomerAsync(Guid id, CancellationToken ct)
@@ -465,6 +481,7 @@ public class PaymentService(IAppDbContext db, PermissionService permissions, Num
         p.IsCancelled = true;
         if (p.SalesInvoiceId is { } iid) { var inv = await db.Set<SalesInvoice>().FirstAsync(i => i.Id == iid, ct); inv.PaidAmount -= p.Amount; }
         await db.SaveChangesAsync(ct);
+        await finance.ReverseSourceAsync("customer-payments", p.Id, "Payment cancelled", ct);
     }
 
     /// <summary>Party ledger: opening balance, invoices, returns and payments with running balance.</summary>

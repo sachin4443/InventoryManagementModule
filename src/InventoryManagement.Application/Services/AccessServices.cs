@@ -13,7 +13,11 @@ public record EffectivePermission(PermissionAction Actions, DataScope Scope);
 
 public record SubscriptionState(
     SubscriptionStatus Status, string PlanName, string PlanCode, bool IsFree, DateTime? EndDate, DateTime? GraceEndsAt,
-    int DaysRemaining, bool CanWrite, bool CanRead, int MaxUsers, int MaxBranches, int MaxWarehouses, int MaxProducts, string[] PlanModules, string Message);
+    int DaysRemaining, bool CanWrite, bool CanRead, int MaxUsers, int MaxBranches, int MaxWarehouses, int MaxProducts, string[] PlanModules, string Message)
+{
+    /// <summary>Named-user seats per licence product (only limited products are listed).</summary>
+    public Dictionary<string, int> Seats { get; init; } = new();
+}
 
 public class AccessContext
 {
@@ -29,6 +33,9 @@ public class AccessContext
     public HashSet<string> EnabledModules { get; init; } = new();
     public List<Guid> RestrictedWarehouseIds { get; init; } = new();
     public SubscriptionState? Subscription { get; init; }
+    public HashSet<string> SeatProducts { get; init; } = new();
+    /// <summary>Modules hidden because the user has no seat for the module's licence product.</summary>
+    public HashSet<string> UnlicensedModules { get; init; } = new();
 
     public bool Has(string module, PermissionAction action) =>
         Permissions.TryGetValue(module, out var p) && (p.Actions & action) == action;
@@ -58,6 +65,14 @@ public class SubscriptionService(IAppDbContext db)
     }
 
     public static SubscriptionState Evaluate(OrganisationSubscription sub, SubscriptionPlan plan, bool readOnlyOnExpiry, DateTime now)
+    {
+        Dictionary<string, int> seats;
+        try { seats = JsonSerializer.Deserialize<Dictionary<string, int>>(string.IsNullOrWhiteSpace(sub.ProductSeatsJson) || sub.ProductSeatsJson == "{}" ? plan.ProductSeatsJson : sub.ProductSeatsJson) ?? new(); }
+        catch { seats = new(); }
+        return EvaluateCore(sub, plan, readOnlyOnExpiry, now) with { Seats = seats };
+    }
+
+    private static SubscriptionState EvaluateCore(OrganisationSubscription sub, SubscriptionPlan plan, bool readOnlyOnExpiry, DateTime now)
     {
         var modules = JsonSerializer.Deserialize<string[]>(plan.EnabledModulesJson) ?? Array.Empty<string>();
         if (sub.Status == SubscriptionStatus.Cancelled)
@@ -168,13 +183,24 @@ public class PermissionService(IAppDbContext db, ICurrentUser currentUser, IMemo
         }
         foreach (var k in result.Where(r => r.Value.Actions == PermissionAction.None).Select(r => r.Key).ToList()) result.Remove(k);
 
+        // Named-user licence seats: limited products require an assigned seat (the organisation owner always has access).
+        var seatProducts = (await db.Set<UserLicenceSeat>().IgnoreQueryFilters().Where(x => x.UserId == user.Id && x.OrganisationId == orgId).Select(x => x.ProductCode).ToListAsync(ct)).ToHashSet();
+        var unlicensed = new HashSet<string>();
+        if (!user.IsOrganisationOwner)
+            foreach (var code in result.Keys.ToList())
+            {
+                var product = ModuleCatalog.ProductOf(code);
+                if (product is not null && subscription.Seats.ContainsKey(product) && !seatProducts.Contains(product)) { result.Remove(code); unlicensed.Add(code); }
+            }
+
         var warehouses = await db.Set<UserWarehouse>().IgnoreQueryFilters().Where(w => w.UserId == user.Id && w.OrganisationId == orgId).Select(w => w.WarehouseId).ToListAsync(ct);
         return new AccessContext
         {
             UserId = user.Id, OrganisationId = orgId, UserType = user.UserType, IsActive = user.IsActive && !user.IsDeleted,
             IsOrganisationAdmin = isAdmin, BranchId = user.BranchId, DepartmentId = user.DepartmentId,
             OrganisationStatus = org.IsDeleted ? OrganisationStatus.Inactive : org.Status, Permissions = result,
-            EnabledModules = enabled.Keys.ToHashSet(), RestrictedWarehouseIds = warehouses, Subscription = subscription
+            EnabledModules = enabled.Keys.ToHashSet(), RestrictedWarehouseIds = warehouses, Subscription = subscription,
+            SeatProducts = seatProducts, UnlicensedModules = unlicensed
         };
     }
 
@@ -202,6 +228,8 @@ public class PermissionService(IAppDbContext db, ICurrentUser currentUser, IMemo
             if (isPlatformModule) throw AppException.Forbidden();
             if (!access.EnabledModules.Contains(module))
                 throw new AppException($"The '{ModuleCatalog.ByCode.GetValueOrDefault(module)?.Name ?? module}' module is not enabled for your organisation or subscription.", 403, "MODULE_NOT_ENABLED");
+            if (access.UnlicensedModules.Contains(module))
+                throw new AppException($"You do not have a licence seat for {ModuleCatalog.LicenceProducts.GetValueOrDefault(ModuleCatalog.ProductOf(module) ?? "", module)}. Ask your administrator to assign one (Administration › Licence Seats).", 403, "NO_LICENCE_SEAT");
             EnsureSubscription(access, module, action);
         }
         if (!access.Has(module, action))

@@ -24,6 +24,7 @@ public class ReportFilter
     public string? Status { get; set; }
     public int? Days { get; set; }
     public int? Top { get; set; }
+    public Guid? AccountId { get; set; }
 }
 
 public class CustomReportConfig
@@ -37,27 +38,37 @@ public class CustomReportConfig
 }
 public record CustomFilter(string Column, string Op, string? Value);
 
-public record ReportDefinition(string Code, string Title, string Category, Func<ReportFilter, AccessContext, CancellationToken, Task<ReportData>> Run);
+public record ReportDefinition(string Code, string Title, string Category, Func<ReportFilter, AccessContext, CancellationToken, Task<ReportData>> Run, string? Module = null);
 
-public class ReportService
+public partial class ReportService
 {
     private readonly IAppDbContext _db;
     private readonly PermissionService _permissions;
+    private readonly FinanceService _finance;
+    private readonly SubcontractService _subcontract;
     private readonly Dictionary<string, ReportDefinition> _reports;
 
-    public ReportService(IAppDbContext db, PermissionService permissions)
+    public ReportService(IAppDbContext db, PermissionService permissions, FinanceService finance, SubcontractService subcontract)
     {
         _db = db;
         _permissions = permissions;
-        _reports = BuildRegistry().ToDictionary(r => r.Code, StringComparer.OrdinalIgnoreCase);
+        _finance = finance;
+        _subcontract = subcontract;
+        _reports = BuildRegistry().Where(r => !ErpOverrides.Contains(r.Code)).Concat(ErpReports()).ToDictionary(r => r.Code, StringComparer.OrdinalIgnoreCase);
     }
 
-    public IEnumerable<object> Catalogue() => _reports.Values.Select(r => new { r.Code, r.Title, r.Category });
+    /// <summary>Reports visible to the caller: every report whose owning module (if any) the user can view.</summary>
+    public async Task<IEnumerable<object>> CatalogueAsync(CancellationToken ct)
+    {
+        var access = await _permissions.DemandAsync("reports", PermissionAction.View, ct);
+        return _reports.Values.Where(r => r.Module is null || access.Has(r.Module, PermissionAction.View)).Select(r => new { r.Code, r.Title, r.Category });
+    }
 
     public async Task<ReportData> RunAsync(string code, ReportFilter filter, CancellationToken ct = default)
     {
         var access = await _permissions.DemandAsync("reports", PermissionAction.View, ct);
         if (!_reports.TryGetValue(code, out var def)) throw AppException.NotFound($"Report '{code}'");
+        if (def.Module is not null && !access.Has(def.Module, PermissionAction.View)) throw AppException.Forbidden();
         if (access.ScopeFor("reports") == DataScope.Branch && access.BranchId is not null) filter.BranchId = access.BranchId;
         var data = await def.Run(filter, access, ct);
         data.Code = def.Code;

@@ -29,6 +29,15 @@ public abstract class DocumentBase : TenantEntity
     public Guid? PostedBy { get; set; }
     public DateTime? CancelledAt { get; set; }
     public string? CancellationReason { get; set; }
+    /// <summary>GST context resolved when the document is saved.</summary>
+    public bool IsInterState { get; set; }
+    public string? SupplierStateCode { get; set; }
+    public string? PlaceOfSupplyCode { get; set; }
+    public string? PartyGstin { get; set; }
+    public decimal CgstTotal { get; set; }
+    public decimal SgstTotal { get; set; }
+    public decimal IgstTotal { get; set; }
+    public decimal CessTotal { get; set; }
     public uint RowVersion { get; set; }
 
     public abstract IEnumerable<DocumentLine> GetLines();
@@ -68,6 +77,16 @@ public abstract class DocumentLine : TenantEntity
     /// <summary>Stock adjustment line direction (+1 increase, -1 decrease).</summary>
     public int Direction { get; set; } = 1;
     public decimal UnitCost { get; set; }
+    public string? HsnCode { get; set; }
+    public decimal TaxableValue { get; set; }
+    public decimal CgstRate { get; set; }
+    public decimal CgstAmount { get; set; }
+    public decimal SgstRate { get; set; }
+    public decimal SgstAmount { get; set; }
+    public decimal IgstRate { get; set; }
+    public decimal IgstAmount { get; set; }
+    public decimal CessRate { get; set; }
+    public decimal CessAmount { get; set; }
 }
 
 // ---------- Purchase ----------
@@ -270,6 +289,8 @@ public class SupplierPayment : TenantEntity
     public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
     public decimal Amount { get; set; }
     public string Mode { get; set; } = "BankTransfer";
+    /// <summary>Cash / bank ledger account used for the payment (finance).</summary>
+    public Guid? AccountId { get; set; }
     public string? Reference { get; set; }
     public string? Notes { get; set; }
     public bool IsCancelled { get; set; }
@@ -284,6 +305,7 @@ public class CustomerPayment : TenantEntity
     public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
     public decimal Amount { get; set; }
     public string Mode { get; set; } = "Cash";
+    public Guid? AccountId { get; set; }
     public string? Reference { get; set; }
     public string? Notes { get; set; }
     public bool IsCancelled { get; set; }

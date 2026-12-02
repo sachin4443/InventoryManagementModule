@@ -54,6 +54,7 @@ public class Product : MasterEntity
     public Unit? Unit { get; set; }
     public string? HsnCode { get; set; }
     public decimal GstRate { get; set; }
+    public decimal CessRate { get; set; }
     public decimal PurchasePrice { get; set; }
     public decimal SellingPrice { get; set; }
     public decimal WholesalePrice { get; set; }

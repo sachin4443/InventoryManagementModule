@@ -184,8 +184,15 @@ public class ExportService(IAppDbContext db, IFileStorage storage, ITenantContex
         })).GeneratePdf();
     }
 
-    public byte[] DocumentPdf(DocumentBase document, string title, ExportBranding branding, string? partyName, string? partyDetails, IReadOnlyDictionary<Guid, string> productNames)
+    public byte[] DocumentPdf(DocumentBase document, string title, ExportBranding branding, string? partyName, string? partyDetails, IReadOnlyDictionary<Guid, string> productNames, string? complianceNote = null, string? qrPayload = null)
     {
+        byte[]? qr = null;
+        if (!string.IsNullOrWhiteSpace(qrPayload))
+        {
+            using var gen = new QRCoder.QRCodeGenerator();
+            using var data = gen.CreateQrCode(qrPayload, QRCoder.QRCodeGenerator.ECCLevel.M);
+            qr = new QRCoder.PngByteQRCode(data).GetGraphic(6);
+        }
         var lines = document.GetLines().OrderBy(l => l.LineNo).ToList();
         var inr = CultureInfo.GetCultureInfo("en-IN");
         return Document.Create(doc => doc.Page(page =>
@@ -196,6 +203,12 @@ public class ExportService(IAppDbContext db, IFileStorage storage, ITenantContex
             page.Header().Element(c => Header(c, branding, title.ToUpperInvariant(), document.Number));
             page.Content().Column(col =>
             {
+                if (complianceNote is not null || qr is not null)
+                    col.Item().PaddingTop(6).Row(r =>
+                    {
+                        r.RelativeItem().Text(complianceNote ?? "").FontSize(7.5f);
+                        if (qr is not null) r.ConstantItem(80).Height(80).Image(qr).FitArea();
+                    });
                 col.Item().PaddingVertical(8).Row(row =>
                 {
                     row.RelativeItem().Column(c =>
@@ -247,7 +260,10 @@ public class ExportService(IAppDbContext db, IFileStorage storage, ITenantContex
                     }
                     Row("Sub total", document.SubTotal);
                     Row("Discount", -document.DiscountTotal);
-                    Row("Tax", document.TaxTotal);
+                    if (document.IgstTotal != 0) Row("IGST", document.IgstTotal);
+                    if (document.CgstTotal != 0) { Row("CGST", document.CgstTotal); Row("SGST", document.SgstTotal); }
+                    if (document.CessTotal != 0) Row("Cess", document.CessTotal);
+                    if (document.IgstTotal == 0 && document.CgstTotal == 0 && document.TaxTotal != 0) Row("Tax", document.TaxTotal);
                     if (document.OtherCharges != 0) Row("Other charges", document.OtherCharges);
                     Row("Grand total", document.GrandTotal, true);
                 });

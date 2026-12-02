@@ -61,6 +61,17 @@ public static class DependencyInjection
         services.AddScoped<TaskService>();
         services.AddScoped<ReportService>();
         services.AddScoped<DashboardService>();
+        services.AddScoped<LicenceSeatService>();
+        services.AddScoped<GstComplianceService>();
+        services.AddScoped<FinanceService>();
+        services.AddScoped<SubcontractService>();
+        services.AddScoped<ManufacturingPlanningService>();
+        services.AddScoped<CrmService>();
+        services.AddScoped<HrService>();
+        // Posting hooks run in registration order: compliance guard first, then accounting, then CRM.
+        services.AddScoped<IDocumentPostingHook, GstComplianceGuard>();
+        services.AddScoped<IDocumentPostingHook>(sp => sp.GetRequiredService<FinanceService>());
+        services.AddScoped<IDocumentPostingHook>(sp => sp.GetRequiredService<CrmService>());
 
         foreach (var type in typeof(IDocumentService).Assembly.GetTypes().Where(t => t.IsClass && !t.IsAbstract && typeof(IDocumentService).IsAssignableFrom(t)))
         {

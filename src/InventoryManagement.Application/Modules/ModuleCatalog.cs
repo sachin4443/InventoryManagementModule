@@ -111,12 +111,59 @@ public static class ModuleCatalog
         new("subscription", "Subscription & Licence", "Administration", "/app/subscription", "KeyRound", 98, PermissionAction.View | PermissionAction.Edit),
         new("audit-logs", "Audit Logs", "Administration", "/app/audit-logs", "ScrollText", 99, ViewOnly),
         new("backups", "Backup & Export", "Administration", "/app/backups", "DatabaseBackup", 100, PermissionAction.View | PermissionAction.Add | PermissionAction.Export),
+        new("licence-seats", "Licence Seats", "Administration", "/app/licence-seats", "KeyRound", 101, PermissionAction.View | PermissionAction.Edit, Core: true),
+        new("process-flows", "Process Flows", "Main", "/app/flows", "Workflow", 2, PermissionAction.View, Core: true),
+
+        // CRM
+        new("crm-leads", "Leads", "CRM", "/app/crm/leads", "UserPlus", 38),
+        new("crm-opportunities", "Opportunities Pipeline", "CRM", "/app/crm/opportunities", "Target", 39),
+        new("crm-activities", "Follow-ups & Activities", "CRM", "/app/crm/activities", "PhoneCall", 39),
+
+        // GST compliance
+        new("gst-compliance", "E-Invoice & E-Way Bill", "GST Compliance", "/app/gst", "FileCheck", 49),
+        new("gst-settings", "GST Portal Settings", "GST Compliance", "/app/gst-settings", "Settings2", 49, PermissionAction.View | PermissionAction.Edit),
+
+        // Manufacturing extensions
+        new("subcontract-orders", "Third-party Work Orders", "Manufacturing", "/app/subcontracting", "Handshake", 64),
+        new("work-centres", "Work Centres & Routing", "Manufacturing", "/app/work-centres", "Cog", 65, Crud),
+        new("mrp", "Material Planning (MRP)", "Manufacturing", "/app/mrp", "Calculator", 66, PermissionAction.View | PermissionAction.Add | PermissionAction.Export),
+
+        // Finance
+        new("chart-of-accounts", "Chart of Accounts", "Finance", "/app/finance/accounts", "ListTree", 74, Crud),
+        new("vouchers", "Vouchers & Journals", "Finance", "/app/finance/vouchers", "NotebookPen", 75),
+        new("finance-reports", "Financial Statements", "Finance", "/app/finance/reports", "Scale", 76, ViewOnly),
+        new("bank-reconciliation", "Bank Reconciliation", "Finance", "/app/finance/bank-reconciliation", "Landmark", 77, PermissionAction.View | PermissionAction.Edit | PermissionAction.Import),
+        new("finance-settings", "Finance Settings", "Finance", "/app/finance/settings", "Settings", 78, PermissionAction.View | PermissionAction.Edit),
+
+        // HRMS
+        new("hr-setup", "Holidays & Leave Types", "HR & Payroll", "/app/hr/setup", "CalendarDays", 86, Crud),
+        new("attendance", "Attendance", "HR & Payroll", "/app/hr/attendance", "CalendarCheck", 87),
+        new("leave-applications", "Leave Management", "HR & Payroll", "/app/hr/leaves", "Plane", 88),
+        new("payroll", "Payroll & Salary", "HR & Payroll", "/app/hr/payroll", "IndianRupee", 89),
+        new("hr-self-service", "My HR (Self-service)", "Self Service", "/app/hr/me", "UserRound", 3, PermissionAction.View | PermissionAction.Add | PermissionAction.Edit),
     };
 
     public static readonly Dictionary<string, ModuleInfo> ByCode = All.ToDictionary(m => m.Code);
 
     public static IEnumerable<ModuleInfo> OrganisationModules => All.Where(m => !m.Platform);
     public static IEnumerable<string> CoreCodes => All.Where(m => m.Core).Select(m => m.Code);
+
+    /// <summary>Licensed products that can be sold with named-user seats.</summary>
+    public static readonly Dictionary<string, string> LicenceProducts = new()
+    {
+        ["INVENTORY"] = "Inventory & Assets", ["PURCHASE"] = "Purchase", ["SALES"] = "Sales & POS", ["CRM"] = "CRM",
+        ["MANUFACTURING"] = "Manufacturing & Work Orders", ["FINANCE"] = "Finance & Accounting", ["HRMS"] = "HR & Payroll", ["GST"] = "GST Compliance (E-Invoice / E-Way Bill)"
+    };
+
+    private static readonly Dictionary<string, string> GroupProducts = new()
+    {
+        ["Inventory"] = "INVENTORY", ["Assets"] = "INVENTORY", ["Purchase"] = "PURCHASE", ["Sales"] = "SALES", ["CRM"] = "CRM",
+        ["Manufacturing"] = "MANUFACTURING", ["Finance"] = "FINANCE", ["Integration"] = "FINANCE", ["HR & Payroll"] = "HRMS", ["GST Compliance"] = "GST"
+    };
+
+    /// <summary>Licence product a module belongs to (null for core / administration / self-service modules).</summary>
+    public static string? ProductOf(string moduleCode) =>
+        ByCode.TryGetValue(moduleCode, out var m) && !m.Platform && !m.Core ? GroupProducts.GetValueOrDefault(m.Group) : null;
 }
 
 public record BusinessTypeInfo(string Code, string Name, string Description, int Order, string[] ExtraModules);
@@ -131,18 +178,20 @@ public static class TemplateCatalog
         {
             "dashboard","products","categories","brands","units","warehouses","stock-balances","stock-ledger","opening-stock",
             "stock-inward","stock-outward","stock-adjustments","suppliers","customers","reports","tasks",
-            "employees","departments","designations","roles","org-settings","branding","communication-settings","subscription"
+            "employees","departments","designations","roles","org-settings","branding","communication-settings","subscription","hr-self-service"
         }),
         new("COMPLETE", "Complete Inventory Management", "Everything in Basic plus purchase orders, GRN, multi-warehouse transfers, reservations, barcode/QR, physical audit, batch/serial tracking, reorder alerts, returns, asset tracking, advanced reports and approval workflow.", 2, new[]
         {
             "purchase-orders","goods-receipts","purchase-invoices","purchase-returns","supplier-payments","stock-transfers","stock-reservations",
             "barcodes","stock-audits","batches","reorder","sales-orders","sales-invoices","sales-returns","customer-payments",
-            "asset-categories","assets","asset-assignments","approvals","approval-workflows","branches","audit-logs","backups"
+            "asset-categories","assets","asset-assignments","approvals","approval-workflows","branches","audit-logs","backups",
+            "crm-leads","crm-opportunities","crm-activities","gst-compliance","gst-settings","hr-setup","attendance","leave-applications"
         }),
         new("ADVANCED", "Advanced ERP Level Inventory", "Everything in Complete plus multi-branch, advanced purchase workflow (requisitions & quotation comparison), advanced asset management, FIFO/weighted costing, batch expiry, budgets, advanced audit logs, custom report builder, advanced approvals and Tally / API integrations.", 3, new[]
         {
             "purchase-requisitions","purchase-quotations","sales-quotations","delivery-challans","asset-maintenance","asset-depreciation",
-            "asset-disposals","budgets","report-builder","tally"
+            "asset-disposals","budgets","report-builder","tally",
+            "chart-of-accounts","vouchers","finance-reports","bank-reconciliation","finance-settings","payroll","subcontract-orders","work-centres","mrp"
         }),
     };
 
@@ -150,10 +199,10 @@ public static class TemplateCatalog
     {
         new("GENERAL", "General Business / ERP", "General purpose ERP & inventory", 1, new[] { "asset-categories","assets","asset-assignments","stock-transfers" }),
         new("RETAIL", "Retail / Wholesale Shop", "POS billing, retail & wholesale pricing, multi-store", 2, new[] { "pos","barcodes","sales-orders","sales-invoices","sales-returns","customer-payments","purchase-orders","goods-receipts","stock-audits","branches" }),
-        new("MANUFACTURING", "Manufacturing Company", "BOM, production, WIP, QC and costing", 3, new[] { "bom","production-orders","quality-inspections","batches","purchase-orders","goods-receipts","sales-orders","sales-invoices" }),
+        new("MANUFACTURING", "Manufacturing Company", "BOM, production, WIP, QC and costing", 3, new[] { "bom","production-orders","quality-inspections","subcontract-orders","work-centres","batches","purchase-orders","goods-receipts","sales-orders","sales-invoices" }),
         new("IT_HARDWARE", "IT Company / Hardware Inventory", "IT asset lifecycle, serial / IMEI tracking, warranty & AMC", 4, new[] { "asset-categories","assets","asset-assignments","asset-maintenance","asset-depreciation","software-licences","batches","purchase-orders","goods-receipts" }),
         new("ECOMMERCE", "E-Commerce / Online Store", "Online orders, fulfilment, reservations, multi-warehouse", 5, new[] { "online-orders","sales-orders","sales-invoices","sales-returns","stock-reservations","stock-transfers","barcodes","customer-payments" }),
-        new("PRINTING", "Printing / Stationery Business", "Job orders, job costing, material consumption, delivery", 6, new[] { "job-orders","bom","production-orders","sales-orders","sales-invoices","delivery-challans","quality-inspections" }),
+        new("PRINTING", "Printing / Stationery Business", "Job orders, job costing, material consumption, delivery", 6, new[] { "job-orders","subcontract-orders","bom","production-orders","sales-orders","sales-invoices","delivery-challans","quality-inspections" }),
         new("OTHER", "Other", "Custom business category", 7, Array.Empty<string>()),
     };
 
@@ -189,8 +238,11 @@ public static class DefaultRoleCatalog
         new("WAREHOUSE_MANAGER", "Warehouse Manager", 30, new() { ["Inventory"] = Manage, ["Purchase"] = ViewOnly, ["Operations"] = Operate | PermissionAction.Approve | PermissionAction.Reject, ["Reports"] = ViewOnly, ["Main"] = ViewOnly }, DataScope.All),
         new("INVENTORY_MANAGER", "Inventory Manager", 30, new() { ["Inventory"] = Manage, ["Manufacturing"] = Operate, ["Operations"] = Operate | PermissionAction.Approve | PermissionAction.Reject, ["Reports"] = ViewOnly, ["Main"] = ViewOnly }, DataScope.All),
         new("PURCHASE_MANAGER", "Purchase Manager", 30, new() { ["Purchase"] = Manage, ["Inventory"] = ViewOnly, ["Operations"] = Operate | PermissionAction.Approve | PermissionAction.Reject, ["Reports"] = ViewOnly, ["Main"] = ViewOnly }, DataScope.All),
-        new("SALES_MANAGER", "Sales Manager", 30, new() { ["Sales"] = Manage, ["Inventory"] = ViewOnly, ["Operations"] = Operate | PermissionAction.Approve | PermissionAction.Reject, ["Reports"] = ViewOnly, ["Main"] = ViewOnly }, DataScope.All),
-        new("ACCOUNTANT", "Accountant", 40, new() { ["Purchase"] = ViewOnly, ["Sales"] = ViewOnly, ["Reports"] = ViewOnly, ["Integration"] = Manage, ["Finance"] = Manage, ["Main"] = ViewOnly, ["Operations"] = Operate }, DataScope.All),
+        new("SALES_MANAGER", "Sales Manager", 30, new() { ["Sales"] = Manage, ["CRM"] = Manage, ["GST Compliance"] = Operate, ["Inventory"] = ViewOnly, ["Operations"] = Operate | PermissionAction.Approve | PermissionAction.Reject, ["Reports"] = ViewOnly, ["Main"] = ViewOnly }, DataScope.All),
+        new("ACCOUNTANT", "Accountant", 40, new() { ["Purchase"] = ViewOnly, ["Sales"] = ViewOnly, ["Reports"] = ViewOnly, ["Integration"] = Manage, ["Finance"] = Manage, ["GST Compliance"] = Manage, ["HR & Payroll"] = ViewOnly, ["Main"] = ViewOnly, ["Operations"] = Operate }, DataScope.All),
+        new("PRODUCTION_MANAGER", "Production Manager", 30, new() { ["Manufacturing"] = Manage, ["Inventory"] = Operate, ["Main"] = ViewOnly, ["Operations"] = Operate | PermissionAction.Approve | PermissionAction.Reject, ["Reports"] = ViewOnly }, DataScope.All),
+        new("HR_MANAGER", "HR Manager", 30, new() { ["HR & Payroll"] = Manage, ["Main"] = ViewOnly, ["Operations"] = Operate, ["Reports"] = ViewOnly }, DataScope.All),
+        new("SALES_EXECUTIVE", "Sales Executive", 50, new() { ["CRM"] = Operate, ["Sales"] = Operate, ["Main"] = ViewOnly, ["Operations"] = Operate }, DataScope.Own),
         new("STOREKEEPER", "Storekeeper", 50, new() { ["Inventory"] = Operate, ["Operations"] = Operate, ["Main"] = ViewOnly }, DataScope.Own),
         new("EMPLOYEE", "Employee", 60, new() { ["Main"] = ViewOnly, ["Operations"] = PermissionAction.View | PermissionAction.Add | PermissionAction.Edit }, DataScope.Own),
     };
@@ -203,10 +255,12 @@ public static class DefaultRoleCatalog
         {
             if (!ModuleCatalog.ByCode.TryGetValue(code, out var m) || m.Platform) continue;
             PermissionAction actions;
-            if (role.Groups.TryGetValue("*", out var all)) actions = all;
+            if (m.Group == "Self Service") actions = PermissionAction.View | PermissionAction.Add | PermissionAction.Edit;
+            else if (role.Groups.TryGetValue("*", out var all)) actions = all;
             else if (!role.Groups.TryGetValue(m.Group, out actions)) continue;
             // Administration modules only for admins; approvals inbox for approvers
             if (m.Group == "Administration" && role.Code != AdminCode) continue;
+            if (m.Group == "HR & Payroll" && role.Code is not (AdminCode or "HR_MANAGER" or "ACCOUNTANT")) continue;
             if (m.Code == "approval-workflows" && role.Code != AdminCode) continue;
             actions &= m.Actions;
             if (actions != PermissionAction.None) result[code] = actions;

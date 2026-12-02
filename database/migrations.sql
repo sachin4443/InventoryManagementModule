@@ -5765,3 +5765,3165 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SupplierPayments" ADD "AccountId" uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SubscriptionPlans" ADD "ProductSeatsJson" text NOT NULL DEFAULT '';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransfers" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransfers" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransfers" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransfers" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransfers" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransfers" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransfers" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransfers" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockTransferItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntryItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntries" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntries" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntries" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntries" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntries" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntries" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntries" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockEntries" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAudits" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAudits" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAudits" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAudits" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAudits" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAudits" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAudits" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAudits" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAuditItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustments" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustments" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustments" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustments" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustments" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustments" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustments" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustments" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "StockAdjustmentItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturns" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturns" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturns" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturns" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturns" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturns" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturns" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturns" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesReturnItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotations" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotations" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotations" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotations" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotations" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotations" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotations" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotations" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesQuotationItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrders" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrders" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrders" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrders" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrders" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrders" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrders" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrders" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesOrderItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoices" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoices" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoices" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoices" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoices" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoices" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoices" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoices" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SalesInvoiceItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturns" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturns" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturns" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturns" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturns" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturns" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturns" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturns" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseReturnItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitions" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitions" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitions" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitions" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitions" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitions" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitions" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitions" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseRequisitionItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotations" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotations" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotations" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotations" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotations" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotations" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotations" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotations" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseQuotationItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrders" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrders" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrders" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrders" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrders" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrders" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrders" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrders" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseOrderItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoices" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoices" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoices" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoices" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoices" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoices" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoices" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoices" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "PurchaseInvoiceItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "Products" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "OrganisationSubscriptions" ADD "ProductSeatsJson" text NOT NULL DEFAULT '';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "LicenceKeys" ADD "ProductSeatsJson" text NOT NULL DEFAULT '';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceipts" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceipts" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceipts" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceipts" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceipts" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceipts" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceipts" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceipts" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "GoodsReceiptItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallans" ADD "CessTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallans" ADD "CgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallans" ADD "IgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallans" ADD "IsInterState" boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallans" ADD "PartyGstin" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallans" ADD "PlaceOfSupplyCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallans" ADD "SgstTotal" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallans" ADD "SupplierStateCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "CessAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "CessRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "CgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "CgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "HsnCode" text;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "IgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "IgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "SgstAmount" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "SgstRate" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "DeliveryChallanItems" ADD "TaxableValue" numeric(18,4) NOT NULL DEFAULT 0.0;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "CustomerPayments" ADD "AccountId" uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "Accounts" (
+        "Id" uuid NOT NULL,
+        "Code" text NOT NULL,
+        "Name" text NOT NULL,
+        "AccountType" text NOT NULL,
+        "ParentId" uuid,
+        "IsGroup" boolean NOT NULL,
+        "IsSystem" boolean NOT NULL,
+        "SystemCode" text,
+        "OpeningBalance" numeric(18,4) NOT NULL,
+        "IsBank" boolean NOT NULL,
+        "IsCash" boolean NOT NULL,
+        "BankName" text,
+        "BankAccountNo" text,
+        "Ifsc" text,
+        "Description" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        "IsActive" boolean NOT NULL,
+        "IsDeleted" boolean NOT NULL,
+        "DeletedAt" timestamp with time zone,
+        CONSTRAINT "PK_Accounts" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_Accounts_Accounts_ParentId" FOREIGN KEY ("ParentId") REFERENCES "Accounts" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_Accounts_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "AttendanceRecords" (
+        "Id" uuid NOT NULL,
+        "EmployeeId" uuid NOT NULL,
+        "AttendanceDate" timestamp with time zone NOT NULL,
+        "Status" text NOT NULL,
+        "CheckIn" timestamp with time zone,
+        "CheckOut" timestamp with time zone,
+        "WorkHours" numeric(18,4) NOT NULL,
+        "IsPaidLeave" boolean NOT NULL,
+        "Remarks" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_AttendanceRecords" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_AttendanceRecords_EmployeeProfiles_EmployeeId" FOREIGN KEY ("EmployeeId") REFERENCES "EmployeeProfiles" ("Id") ON DELETE CASCADE,
+        CONSTRAINT "FK_AttendanceRecords_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "CrmActivities" (
+        "Id" uuid NOT NULL,
+        "EntityType" text NOT NULL,
+        "EntityId" uuid NOT NULL,
+        "ActivityType" text NOT NULL,
+        "Subject" text NOT NULL,
+        "Notes" text,
+        "ActivityDate" timestamp with time zone NOT NULL,
+        "Outcome" text,
+        "NextFollowUpAt" timestamp with time zone,
+        "OwnerUserId" uuid,
+        "IsDone" boolean NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        "IsActive" boolean NOT NULL,
+        "IsDeleted" boolean NOT NULL,
+        "DeletedAt" timestamp with time zone,
+        CONSTRAINT "PK_CrmActivities" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_CrmActivities_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "EInvoiceRecords" (
+        "Id" uuid NOT NULL,
+        "DocumentType" text NOT NULL,
+        "DocumentId" uuid NOT NULL,
+        "DocumentNumber" text NOT NULL,
+        "Status" text NOT NULL,
+        "Irn" text,
+        "AckNo" text,
+        "AckDate" timestamp with time zone,
+        "SignedQrCode" text,
+        "SignedInvoice" text,
+        "RequestJson" text,
+        "ResponseJson" text,
+        "Error" text,
+        "CancelReason" text,
+        "CancelledAt" timestamp with time zone,
+        "Source" text NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_EInvoiceRecords" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_EInvoiceRecords_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "EwayBills" (
+        "Id" uuid NOT NULL,
+        "DocumentType" text NOT NULL,
+        "DocumentId" uuid NOT NULL,
+        "DocumentNumber" text NOT NULL,
+        "Status" text NOT NULL,
+        "EwbNo" text,
+        "EwbDate" timestamp with time zone,
+        "ValidUpto" timestamp with time zone,
+        "SupplyType" text NOT NULL,
+        "SubSupplyType" text NOT NULL,
+        "DistanceKm" integer NOT NULL,
+        "TransMode" text NOT NULL,
+        "TransporterId" text,
+        "TransporterName" text,
+        "TransDocNo" text,
+        "TransDocDate" timestamp with time zone,
+        "VehicleNo" text,
+        "VehicleType" text NOT NULL,
+        "TotalValue" numeric(18,4) NOT NULL,
+        "RequestJson" text,
+        "ResponseJson" text,
+        "Error" text,
+        "CancelReason" text,
+        "CancelledAt" timestamp with time zone,
+        "Source" text NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_EwayBills" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_EwayBills_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "FinanceSettings" (
+        "Id" uuid NOT NULL,
+        "LockDate" timestamp with time zone,
+        "AutoPostDocuments" boolean NOT NULL,
+        "DefaultBankAccountId" uuid,
+        "DefaultCashAccountId" uuid,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_FinanceSettings" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_FinanceSettings_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "GstComplianceSettings" (
+        "Id" uuid NOT NULL,
+        "Mode" text NOT NULL,
+        "GspBaseUrl" text,
+        "ClientId" text,
+        "ClientSecretEncrypted" text,
+        "ApiUsername" text,
+        "ApiPasswordEncrypted" text,
+        "EInvoiceEnabled" boolean NOT NULL,
+        "EwayBillEnabled" boolean NOT NULL,
+        "EwayBillThreshold" numeric(18,4) NOT NULL,
+        "LastTestedAt" timestamp with time zone,
+        "LastTestMessage" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_GstComplianceSettings" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_GstComplianceSettings_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "Holidaies" (
+        "Id" uuid NOT NULL,
+        "HolidayDate" timestamp with time zone NOT NULL,
+        "Name" text NOT NULL,
+        "IsOptional" boolean NOT NULL,
+        "BranchId" uuid,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        "IsActive" boolean NOT NULL,
+        "IsDeleted" boolean NOT NULL,
+        "DeletedAt" timestamp with time zone,
+        CONSTRAINT "PK_Holidaies" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_Holidaies_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "JournalEntries" (
+        "Id" uuid NOT NULL,
+        "Number" text NOT NULL,
+        "EntryDate" timestamp with time zone NOT NULL,
+        "VoucherType" text NOT NULL,
+        "Narration" text,
+        "SourceType" text,
+        "SourceId" uuid,
+        "SourceNumber" text,
+        "Status" text NOT NULL,
+        "ReversalOfId" uuid,
+        "TotalDebit" numeric(18,4) NOT NULL,
+        "TotalCredit" numeric(18,4) NOT NULL,
+        "PostingKey" text,
+        "IsAutomatic" boolean NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_JournalEntries" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_JournalEntries_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "Leads" (
+        "Id" uuid NOT NULL,
+        "Number" text NOT NULL,
+        "Name" text NOT NULL,
+        "CompanyName" text,
+        "Email" text,
+        "Mobile" text,
+        "Source" text NOT NULL,
+        "Status" text NOT NULL,
+        "OwnerUserId" uuid,
+        "ExpectedValue" numeric(18,4) NOT NULL,
+        "Requirement" text,
+        "Address" text,
+        "City" text,
+        "State" text,
+        "NextFollowUpAt" timestamp with time zone,
+        "LostReason" text,
+        "ConvertedCustomerId" uuid,
+        "ConvertedOpportunityId" uuid,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        "IsActive" boolean NOT NULL,
+        "IsDeleted" boolean NOT NULL,
+        "DeletedAt" timestamp with time zone,
+        CONSTRAINT "PK_Leads" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_Leads_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "LeaveTypes" (
+        "Id" uuid NOT NULL,
+        "Code" text NOT NULL,
+        "Name" text NOT NULL,
+        "AnnualQuota" numeric(18,4) NOT NULL,
+        "IsPaid" boolean NOT NULL,
+        "CarryForward" boolean NOT NULL,
+        "MaxCarryForward" numeric(18,4) NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        "IsActive" boolean NOT NULL,
+        "IsDeleted" boolean NOT NULL,
+        "DeletedAt" timestamp with time zone,
+        CONSTRAINT "PK_LeaveTypes" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_LeaveTypes_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "PayrollRuns" (
+        "Id" uuid NOT NULL,
+        "Year" integer NOT NULL,
+        "Month" integer NOT NULL,
+        "Status" text NOT NULL,
+        "TotalGross" numeric(18,4) NOT NULL,
+        "TotalDeductions" numeric(18,4) NOT NULL,
+        "TotalNet" numeric(18,4) NOT NULL,
+        "TotalEmployerContribution" numeric(18,4) NOT NULL,
+        "JournalEntryId" uuid,
+        "PaymentJournalId" uuid,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_PayrollRuns" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_PayrollRuns_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "SalaryStructures" (
+        "Id" uuid NOT NULL,
+        "EmployeeId" uuid NOT NULL,
+        "EffectiveFrom" timestamp with time zone NOT NULL,
+        "Basic" numeric(18,4) NOT NULL,
+        "Hra" numeric(18,4) NOT NULL,
+        "SpecialAllowance" numeric(18,4) NOT NULL,
+        "OtherAllowance" numeric(18,4) NOT NULL,
+        "PfApplicable" boolean NOT NULL,
+        "EsiApplicable" boolean NOT NULL,
+        "ProfessionalTax" numeric(18,4) NOT NULL,
+        "TdsMonthly" numeric(18,4) NOT NULL,
+        "OtherDeduction" numeric(18,4) NOT NULL,
+        "BankAccountNo" text,
+        "Ifsc" text,
+        "Pan" text,
+        "Uan" text,
+        "EsiNumber" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        "IsActive" boolean NOT NULL,
+        "IsDeleted" boolean NOT NULL,
+        "DeletedAt" timestamp with time zone,
+        CONSTRAINT "PK_SalaryStructures" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_SalaryStructures_EmployeeProfiles_EmployeeId" FOREIGN KEY ("EmployeeId") REFERENCES "EmployeeProfiles" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_SalaryStructures_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "SubcontractOrders" (
+        "Id" uuid NOT NULL,
+        "Number" text NOT NULL,
+        "OrderDate" timestamp with time zone NOT NULL,
+        "SupplierId" uuid NOT NULL,
+        "ProductId" uuid NOT NULL,
+        "BillOfMaterialId" uuid,
+        "PlannedQuantity" numeric(18,4) NOT NULL,
+        "ReceivedQuantity" numeric(18,4) NOT NULL,
+        "ServiceRate" numeric(18,4) NOT NULL,
+        "WarehouseId" uuid NOT NULL,
+        "JobWorkerWarehouseId" uuid NOT NULL,
+        "DueDate" timestamp with time zone,
+        "Status" text NOT NULL,
+        "MaterialCost" numeric(18,4) NOT NULL,
+        "ServiceCost" numeric(18,4) NOT NULL,
+        "PurchaseInvoiceId" uuid,
+        "Notes" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_SubcontractOrders" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_SubcontractOrders_BillOfMaterials_BillOfMaterialId" FOREIGN KEY ("BillOfMaterialId") REFERENCES "BillOfMaterials" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_SubcontractOrders_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_SubcontractOrders_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_SubcontractOrders_Suppliers_SupplierId" FOREIGN KEY ("SupplierId") REFERENCES "Suppliers" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_SubcontractOrders_Warehouses_JobWorkerWarehouseId" FOREIGN KEY ("JobWorkerWarehouseId") REFERENCES "Warehouses" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_SubcontractOrders_Warehouses_WarehouseId" FOREIGN KEY ("WarehouseId") REFERENCES "Warehouses" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "UserLicenceSeats" (
+        "Id" uuid NOT NULL,
+        "UserId" uuid NOT NULL,
+        "ProductCode" text NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_UserLicenceSeats" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_UserLicenceSeats_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_UserLicenceSeats_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "WorkCenters" (
+        "Id" uuid NOT NULL,
+        "Code" text NOT NULL,
+        "Name" text NOT NULL,
+        "CostPerHour" numeric(18,4) NOT NULL,
+        "CapacityHoursPerDay" numeric(18,4) NOT NULL,
+        "Description" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        "IsActive" boolean NOT NULL,
+        "IsDeleted" boolean NOT NULL,
+        "DeletedAt" timestamp with time zone,
+        CONSTRAINT "PK_WorkCenters" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_WorkCenters_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "JournalLines" (
+        "Id" uuid NOT NULL,
+        "JournalEntryId" uuid NOT NULL,
+        "AccountId" uuid NOT NULL,
+        "Debit" numeric(18,4) NOT NULL,
+        "Credit" numeric(18,4) NOT NULL,
+        "PartyType" text,
+        "PartyId" uuid,
+        "Narration" text,
+        "ClearedDate" timestamp with time zone,
+        "BankReference" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_JournalLines" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_JournalLines_Accounts_AccountId" FOREIGN KEY ("AccountId") REFERENCES "Accounts" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_JournalLines_JournalEntries_JournalEntryId" FOREIGN KEY ("JournalEntryId") REFERENCES "JournalEntries" ("Id") ON DELETE CASCADE,
+        CONSTRAINT "FK_JournalLines_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "Opportunities" (
+        "Id" uuid NOT NULL,
+        "Number" text NOT NULL,
+        "Name" text NOT NULL,
+        "CustomerId" uuid,
+        "LeadId" uuid,
+        "Stage" text NOT NULL,
+        "Probability" numeric(18,4) NOT NULL,
+        "ExpectedValue" numeric(18,4) NOT NULL,
+        "ExpectedCloseDate" timestamp with time zone,
+        "OwnerUserId" uuid,
+        "SalesQuotationId" uuid,
+        "SalesOrderId" uuid,
+        "LostReason" text,
+        "ClosedAt" timestamp with time zone,
+        "Notes" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        "IsActive" boolean NOT NULL,
+        "IsDeleted" boolean NOT NULL,
+        "DeletedAt" timestamp with time zone,
+        CONSTRAINT "PK_Opportunities" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_Opportunities_Customers_CustomerId" FOREIGN KEY ("CustomerId") REFERENCES "Customers" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_Opportunities_Leads_LeadId" FOREIGN KEY ("LeadId") REFERENCES "Leads" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_Opportunities_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "LeaveApplications" (
+        "Id" uuid NOT NULL,
+        "Number" text NOT NULL,
+        "EmployeeId" uuid NOT NULL,
+        "LeaveTypeId" uuid NOT NULL,
+        "FromDate" timestamp with time zone NOT NULL,
+        "ToDate" timestamp with time zone NOT NULL,
+        "HalfDay" boolean NOT NULL,
+        "Days" numeric(18,4) NOT NULL,
+        "Reason" text,
+        "Status" text NOT NULL,
+        "DecidedBy" uuid,
+        "DecidedAt" timestamp with time zone,
+        "DecisionComment" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_LeaveApplications" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_LeaveApplications_EmployeeProfiles_EmployeeId" FOREIGN KEY ("EmployeeId") REFERENCES "EmployeeProfiles" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_LeaveApplications_LeaveTypes_LeaveTypeId" FOREIGN KEY ("LeaveTypeId") REFERENCES "LeaveTypes" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_LeaveApplications_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "Payslips" (
+        "Id" uuid NOT NULL,
+        "PayrollRunId" uuid NOT NULL,
+        "EmployeeId" uuid NOT NULL,
+        "MonthDays" numeric(18,4) NOT NULL,
+        "PaidDays" numeric(18,4) NOT NULL,
+        "LopDays" numeric(18,4) NOT NULL,
+        "Basic" numeric(18,4) NOT NULL,
+        "Hra" numeric(18,4) NOT NULL,
+        "SpecialAllowance" numeric(18,4) NOT NULL,
+        "OtherAllowance" numeric(18,4) NOT NULL,
+        "Gross" numeric(18,4) NOT NULL,
+        "PfEmployee" numeric(18,4) NOT NULL,
+        "PfEmployer" numeric(18,4) NOT NULL,
+        "EsiEmployee" numeric(18,4) NOT NULL,
+        "EsiEmployer" numeric(18,4) NOT NULL,
+        "ProfessionalTax" numeric(18,4) NOT NULL,
+        "Tds" numeric(18,4) NOT NULL,
+        "OtherDeduction" numeric(18,4) NOT NULL,
+        "TotalDeductions" numeric(18,4) NOT NULL,
+        "NetPay" numeric(18,4) NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_Payslips" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_Payslips_EmployeeProfiles_EmployeeId" FOREIGN KEY ("EmployeeId") REFERENCES "EmployeeProfiles" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_Payslips_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_Payslips_PayrollRuns_PayrollRunId" FOREIGN KEY ("PayrollRunId") REFERENCES "PayrollRuns" ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "SubcontractMaterials" (
+        "Id" uuid NOT NULL,
+        "SubcontractOrderId" uuid NOT NULL,
+        "ProductId" uuid NOT NULL,
+        "QuantityPerUnit" numeric(18,4) NOT NULL,
+        "RequiredQuantity" numeric(18,4) NOT NULL,
+        "SentQuantity" numeric(18,4) NOT NULL,
+        "ConsumedQuantity" numeric(18,4) NOT NULL,
+        "ReturnedQuantity" numeric(18,4) NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_SubcontractMaterials" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_SubcontractMaterials_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_SubcontractMaterials_Products_ProductId" FOREIGN KEY ("ProductId") REFERENCES "Products" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_SubcontractMaterials_SubcontractOrders_SubcontractOrderId" FOREIGN KEY ("SubcontractOrderId") REFERENCES "SubcontractOrders" ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "SubcontractMovements" (
+        "Id" uuid NOT NULL,
+        "SubcontractOrderId" uuid NOT NULL,
+        "Number" text NOT NULL,
+        "MovementType" text NOT NULL,
+        "MovementDate" timestamp with time zone NOT NULL,
+        "LinesJson" text NOT NULL,
+        "Quantity" numeric(18,4) NOT NULL,
+        "Value" numeric(18,4) NOT NULL,
+        "VehicleNo" text,
+        "Remarks" text,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_SubcontractMovements" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_SubcontractMovements_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_SubcontractMovements_SubcontractOrders_SubcontractOrderId" FOREIGN KEY ("SubcontractOrderId") REFERENCES "SubcontractOrders" ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "BomOperations" (
+        "Id" uuid NOT NULL,
+        "BillOfMaterialId" uuid NOT NULL,
+        "Sequence" integer NOT NULL,
+        "Name" text NOT NULL,
+        "WorkCenterId" uuid,
+        "SetupMinutes" numeric(18,4) NOT NULL,
+        "RunMinutesPerUnit" numeric(18,4) NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_BomOperations" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_BomOperations_BillOfMaterials_BillOfMaterialId" FOREIGN KEY ("BillOfMaterialId") REFERENCES "BillOfMaterials" ("Id") ON DELETE CASCADE,
+        CONSTRAINT "FK_BomOperations_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_BomOperations_WorkCenters_WorkCenterId" FOREIGN KEY ("WorkCenterId") REFERENCES "WorkCenters" ("Id") ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE TABLE "ProductionOperations" (
+        "Id" uuid NOT NULL,
+        "ProductionOrderId" uuid NOT NULL,
+        "Sequence" integer NOT NULL,
+        "Name" text NOT NULL,
+        "WorkCenterId" uuid,
+        "PlannedMinutes" numeric(18,4) NOT NULL,
+        "ActualMinutes" numeric(18,4) NOT NULL,
+        "CompletedQuantity" numeric(18,4) NOT NULL,
+        "Status" text NOT NULL,
+        "StartedAt" timestamp with time zone,
+        "CompletedAt" timestamp with time zone,
+        "Operator" text,
+        "Cost" numeric(18,4) NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CreatedBy" uuid,
+        "UpdatedAt" timestamp with time zone,
+        "UpdatedBy" uuid,
+        "OrganisationId" uuid NOT NULL,
+        CONSTRAINT "PK_ProductionOperations" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_ProductionOperations_Organisations_OrganisationId" FOREIGN KEY ("OrganisationId") REFERENCES "Organisations" ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_ProductionOperations_ProductionOrders_ProductionOrderId" FOREIGN KEY ("ProductionOrderId") REFERENCES "ProductionOrders" ("Id") ON DELETE CASCADE,
+        CONSTRAINT "FK_ProductionOperations_WorkCenters_WorkCenterId" FOREIGN KEY ("WorkCenterId") REFERENCES "WorkCenters" ("Id") ON DELETE SET NULL
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SupplierPayments_AccountId" ON "SupplierPayments" ("AccountId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_CustomerPayments_AccountId" ON "CustomerPayments" ("AccountId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Accounts_OrganisationId" ON "Accounts" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_Accounts_OrganisationId_Code" ON "Accounts" ("OrganisationId", "Code") WHERE "IsDeleted" = false;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Accounts_OrganisationId_SystemCode" ON "Accounts" ("OrganisationId", "SystemCode");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Accounts_ParentId" ON "Accounts" ("ParentId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_AttendanceRecords_EmployeeId_AttendanceDate" ON "AttendanceRecords" ("EmployeeId", "AttendanceDate");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_AttendanceRecords_OrganisationId" ON "AttendanceRecords" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_BomOperations_BillOfMaterialId" ON "BomOperations" ("BillOfMaterialId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_BomOperations_OrganisationId" ON "BomOperations" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_BomOperations_WorkCenterId" ON "BomOperations" ("WorkCenterId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_CrmActivities_EntityType_EntityId" ON "CrmActivities" ("EntityType", "EntityId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_CrmActivities_OrganisationId" ON "CrmActivities" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_EInvoiceRecords_Irn" ON "EInvoiceRecords" ("Irn");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_EInvoiceRecords_OrganisationId" ON "EInvoiceRecords" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_EInvoiceRecords_OrganisationId_DocumentType_DocumentId" ON "EInvoiceRecords" ("OrganisationId", "DocumentType", "DocumentId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_EwayBills_EwbNo" ON "EwayBills" ("EwbNo");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_EwayBills_OrganisationId" ON "EwayBills" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_EwayBills_OrganisationId_DocumentType_DocumentId" ON "EwayBills" ("OrganisationId", "DocumentType", "DocumentId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_FinanceSettings_OrganisationId" ON "FinanceSettings" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_GstComplianceSettings_OrganisationId" ON "GstComplianceSettings" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Holidaies_OrganisationId" ON "Holidaies" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Holidaies_OrganisationId_HolidayDate" ON "Holidaies" ("OrganisationId", "HolidayDate");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_JournalEntries_OrganisationId" ON "JournalEntries" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_JournalEntries_OrganisationId_EntryDate" ON "JournalEntries" ("OrganisationId", "EntryDate");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_JournalEntries_OrganisationId_Number" ON "JournalEntries" ("OrganisationId", "Number");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_JournalEntries_OrganisationId_PostingKey" ON "JournalEntries" ("OrganisationId", "PostingKey") WHERE "PostingKey" IS NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_JournalEntries_SourceType_SourceId" ON "JournalEntries" ("SourceType", "SourceId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_JournalLines_AccountId" ON "JournalLines" ("AccountId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_JournalLines_JournalEntryId" ON "JournalLines" ("JournalEntryId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_JournalLines_OrganisationId" ON "JournalLines" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_JournalLines_OrganisationId_AccountId" ON "JournalLines" ("OrganisationId", "AccountId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_JournalLines_PartyType_PartyId" ON "JournalLines" ("PartyType", "PartyId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Leads_OrganisationId" ON "Leads" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_Leads_OrganisationId_Number" ON "Leads" ("OrganisationId", "Number") WHERE "IsDeleted" = false;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Leads_OrganisationId_Status" ON "Leads" ("OrganisationId", "Status");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_LeaveApplications_EmployeeId" ON "LeaveApplications" ("EmployeeId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_LeaveApplications_LeaveTypeId" ON "LeaveApplications" ("LeaveTypeId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_LeaveApplications_OrganisationId" ON "LeaveApplications" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_LeaveApplications_OrganisationId_Number" ON "LeaveApplications" ("OrganisationId", "Number");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_LeaveTypes_OrganisationId" ON "LeaveTypes" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_LeaveTypes_OrganisationId_Code" ON "LeaveTypes" ("OrganisationId", "Code") WHERE "IsDeleted" = false;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Opportunities_CustomerId" ON "Opportunities" ("CustomerId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Opportunities_LeadId" ON "Opportunities" ("LeadId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Opportunities_OrganisationId" ON "Opportunities" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_Opportunities_OrganisationId_Number" ON "Opportunities" ("OrganisationId", "Number") WHERE "IsDeleted" = false;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_PayrollRuns_OrganisationId" ON "PayrollRuns" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_PayrollRuns_OrganisationId_Year_Month" ON "PayrollRuns" ("OrganisationId", "Year", "Month");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Payslips_EmployeeId" ON "Payslips" ("EmployeeId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Payslips_OrganisationId" ON "Payslips" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_Payslips_PayrollRunId" ON "Payslips" ("PayrollRunId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_ProductionOperations_OrganisationId" ON "ProductionOperations" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_ProductionOperations_ProductionOrderId" ON "ProductionOperations" ("ProductionOrderId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_ProductionOperations_WorkCenterId" ON "ProductionOperations" ("WorkCenterId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SalaryStructures_EmployeeId" ON "SalaryStructures" ("EmployeeId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SalaryStructures_OrganisationId" ON "SalaryStructures" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractMaterials_OrganisationId" ON "SubcontractMaterials" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractMaterials_ProductId" ON "SubcontractMaterials" ("ProductId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractMaterials_SubcontractOrderId" ON "SubcontractMaterials" ("SubcontractOrderId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractMovements_OrganisationId" ON "SubcontractMovements" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_SubcontractMovements_OrganisationId_Number" ON "SubcontractMovements" ("OrganisationId", "Number");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractMovements_SubcontractOrderId" ON "SubcontractMovements" ("SubcontractOrderId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractOrders_BillOfMaterialId" ON "SubcontractOrders" ("BillOfMaterialId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractOrders_JobWorkerWarehouseId" ON "SubcontractOrders" ("JobWorkerWarehouseId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractOrders_OrganisationId" ON "SubcontractOrders" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_SubcontractOrders_OrganisationId_Number" ON "SubcontractOrders" ("OrganisationId", "Number");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractOrders_ProductId" ON "SubcontractOrders" ("ProductId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractOrders_SupplierId" ON "SubcontractOrders" ("SupplierId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_SubcontractOrders_WarehouseId" ON "SubcontractOrders" ("WarehouseId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_UserLicenceSeats_OrganisationId" ON "UserLicenceSeats" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_UserLicenceSeats_UserId_ProductCode" ON "UserLicenceSeats" ("UserId", "ProductCode");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE INDEX "IX_WorkCenters_OrganisationId" ON "WorkCenters" ("OrganisationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    CREATE UNIQUE INDEX "IX_WorkCenters_OrganisationId_Code" ON "WorkCenters" ("OrganisationId", "Code") WHERE "IsDeleted" = false;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "CustomerPayments" ADD CONSTRAINT "FK_CustomerPayments_Accounts_AccountId" FOREIGN KEY ("AccountId") REFERENCES "Accounts" ("Id") ON DELETE RESTRICT;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    ALTER TABLE "SupplierPayments" ADD CONSTRAINT "FK_SupplierPayments_Accounts_AccountId" FOREIGN KEY ("AccountId") REFERENCES "Accounts" ("Id") ON DELETE RESTRICT;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261202111019_ErpExpansion') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20261202111019_ErpExpansion', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

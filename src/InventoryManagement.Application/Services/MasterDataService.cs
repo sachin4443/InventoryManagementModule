@@ -36,6 +36,14 @@ public static class MasterRegistry
         new("budgets", typeof(Budget), "budgets", new[] { "Name" }, "PeriodStart", null),
         new("quality-inspections", typeof(QualityInspection), "quality-inspections", new[] { "Inspector", "Notes" }, "InspectionDate", null, null, new[] { "Product" }),
         new("asset-maintenance", typeof(AssetMaintenance), "asset-maintenance", new[] { "Vendor", "Description" }, "ScheduledDate", null, null, new[] { "Asset" }),
+        new("work-centres", typeof(WorkCenter), "work-centres", new[] { "Name", "Code" }, "Code", "Code", "WC"),
+        new("accounts", typeof(Account), "chart-of-accounts", new[] { "Name", "Code", "BankAccountNo" }, "Code", "Code", null),
+        new("leads", typeof(Lead), "crm-leads", new[] { "Number", "Name", "CompanyName", "Email", "Mobile", "City" }, "CreatedAt", "Number", "LEAD"),
+        new("opportunities", typeof(Opportunity), "crm-opportunities", new[] { "Number", "Name" }, "CreatedAt", "Number", "OPP", new[] { "Customer" }),
+        new("crm-activities", typeof(CrmActivity), "crm-activities", new[] { "Subject", "Notes", "Outcome" }, "ActivityDate", null),
+        new("holidays", typeof(Holiday), "hr-setup", new[] { "Name" }, "HolidayDate", null),
+        new("leave-types", typeof(LeaveType), "hr-setup", new[] { "Name", "Code" }, "Name", "Code", "LT"),
+        new("salary-structures", typeof(SalaryStructure), "payroll", new[] { "Pan", "Uan" }, "EffectiveFrom", null, null, new[] { "Employee" }),
     }.ToDictionary(r => r.Name, StringComparer.OrdinalIgnoreCase);
 }
 
@@ -104,7 +112,12 @@ public class NumberingService(IAppDbContext db, ICurrentUser current)
         ["supplier-payments"] = "SPAY", ["customer-payments"] = "RCPT", ["production-orders"] = "MO", ["job-orders"] = "JOB", ["pos"] = "POS",
         ["Category"] = "CAT", ["Brand"] = "BRD", ["Product"] = "PRD", ["Supplier"] = "SUP", ["Customer"] = "CUS", ["Warehouse"] = "WH",
         ["Branch"] = "BR", ["Department"] = "DEP", ["Designation"] = "DES", ["AssetCategory"] = "AC", ["Asset"] = "AST", ["EmployeeProfile"] = "EMP",
-        ["BillOfMaterial"] = "BOM", ["Unit"] = "UNT"
+        ["BillOfMaterial"] = "BOM", ["Unit"] = "UNT",
+        ["subcontract-orders"] = "SCO", ["job-work-challans"] = "JWC", ["subcontract-receipts"] = "JWR", ["leave-applications"] = "LV",
+        ["Lead"] = "LEAD", ["Opportunity"] = "OPP", ["WorkCenter"] = "WC", ["LeaveType"] = "LT",
+        ["voucher-Journal"] = "JV", ["voucher-Payment"] = "PV", ["voucher-Receipt"] = "RV", ["voucher-Contra"] = "CV", ["voucher-Expense"] = "EV",
+        ["voucher-Sales"] = "SJ", ["voucher-Purchase"] = "PJ", ["voucher-DebitNote"] = "DN", ["voucher-CreditNote"] = "CNJ", ["voucher-Depreciation"] = "DEPJ",
+        ["voucher-Payroll"] = "PAYJ", ["voucher-Opening"] = "OBJ", ["voucher-Reversal"] = "REV"
     };
 
     public async Task<string> NextAsync(string sequenceKey, bool financialYear = true, CancellationToken ct = default)
@@ -139,7 +152,7 @@ public class NumberingService(IAppDbContext db, ICurrentUser current)
     }
 }
 
-public class MasterDataService(IAppDbContext db, PermissionService permissions, ReferenceValidator references, NumberingService numbering, IExportService exporter)
+public class MasterDataService(IAppDbContext db, PermissionService permissions, ReferenceValidator references, NumberingService numbering, IExportService exporter, ICurrentUser current)
 {
     public static MasterResource Resolve(string resource) =>
         MasterRegistry.Resources.TryGetValue(resource, out var r) ? r : throw AppException.NotFound($"Resource '{resource}'");
@@ -198,7 +211,7 @@ public class MasterDataService(IAppDbContext db, PermissionService permissions, 
         if (id is null) { entity = new T(); db.Set<T>().Add(entity); }
         else entity = await db.Set<T>().FirstOrDefaultAsync(e => e.Id == id, ct) ?? throw AppException.NotFound(ReferenceValidator.SplitWords(typeof(T).Name));
 
-        EntityPatcher.Apply(entity, body);
+        EntityPatcher.Apply(entity, body, ServerManaged.GetValueOrDefault(typeof(T)));
         await ValidateEntityAsync(entity, r, id is null, access, ct);
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("duplicate key") == true)
@@ -207,6 +220,14 @@ public class MasterDataService(IAppDbContext db, PermissionService permissions, 
         }
         return entity;
     }
+
+    /// <summary>Fields that only workflow services may change (never the generic master API).</summary>
+    private static readonly Dictionary<Type, string[]> ServerManaged = new()
+    {
+        [typeof(Account)] = new[] { "IsSystem", "SystemCode" },
+        [typeof(Lead)] = new[] { "Status", "ConvertedCustomerId", "ConvertedOpportunityId" },
+        [typeof(Opportunity)] = new[] { "Stage", "Probability", "SalesQuotationId", "SalesOrderId", "ClosedAt", "LeadId" },
+    };
 
     private async Task ValidateEntityAsync<T>(T entity, MasterResource r, bool isNew, AccessContext access, CancellationToken ct) where T : BaseEntity
     {
@@ -267,6 +288,61 @@ public class MasterDataService(IAppDbContext db, PermissionService permissions, 
                 c.Gstin = c.Gstin.ToUpperInvariant();
                 if (c.Gstin.Length != 15) throw AppException.Validation("gstin", "GSTIN must be 15 characters.");
                 break;
+            case Account acc:
+                if (!new[] { "Asset", "Liability", "Equity", "Income", "Expense" }.Contains(acc.AccountType)) throw AppException.Validation("accountType", "Invalid account type.");
+                if (acc.ParentId is { } pid)
+                {
+                    var parent = await db.Set<Account>().FirstAsync(x => x.Id == pid, ct);
+                    if (!parent.IsGroup) throw AppException.Validation("parentId", "Parent must be an account group.");
+                    if (parent.AccountType != acc.AccountType) throw AppException.Validation("parentId", $"Parent group is of type {parent.AccountType}.");
+                }
+                else if (!acc.IsSystem) throw AppException.Validation("parentId", "Select the parent group.");
+                if ((acc.IsBank || acc.IsCash) && (acc.AccountType != "Asset" || acc.IsGroup)) throw AppException.Validation("isBank", "Bank / cash accounts must be asset ledgers.");
+                if (acc.IsGroup && !isNew && await db.Set<JournalLine>().AnyAsync(l => l.AccountId == acc.Id, ct)) throw AppException.Validation("isGroup", "Ledger has postings and cannot become a group.");
+                break;
+            case Lead lead:
+                if (string.IsNullOrWhiteSpace(lead.Mobile) && string.IsNullOrWhiteSpace(lead.Email)) throw AppException.Validation("mobile", "Enter a mobile number or email.");
+                if (lead.ExpectedValue < 0) throw AppException.Validation("expectedValue", "Value cannot be negative.");
+                lead.OwnerUserId ??= current.UserId;
+                break;
+            case Opportunity opp:
+                if (opp.ExpectedValue < 0) throw AppException.Validation("expectedValue", "Value cannot be negative.");
+                if (isNew) { opp.Stage = "Prospecting"; opp.Probability = 10; }
+                opp.OwnerUserId ??= current.UserId;
+                break;
+            case CrmActivity act:
+                if (string.IsNullOrWhiteSpace(act.Subject)) throw AppException.Validation("subject", "Subject is required.");
+                var exists = act.EntityType switch
+                {
+                    "Lead" => await db.Set<Lead>().AnyAsync(x => x.Id == act.EntityId, ct),
+                    "Opportunity" => await db.Set<Opportunity>().AnyAsync(x => x.Id == act.EntityId, ct),
+                    "Customer" => await db.Set<Customer>().AnyAsync(x => x.Id == act.EntityId, ct),
+                    _ => false
+                };
+                if (!exists) throw AppException.Validation("entityId", "Select the lead, opportunity or customer.");
+                act.OwnerUserId ??= current.UserId;
+                if (act.EntityType == "Lead" && await db.Set<Lead>().FirstOrDefaultAsync(x => x.Id == act.EntityId, ct) is { } l)
+                {
+                    if (act.NextFollowUpAt is not null) l.NextFollowUpAt = act.NextFollowUpAt;
+                    if (l.Status == "New") l.Status = "Contacted";
+                }
+                break;
+            case Holiday h:
+                h.HolidayDate = DateTime.SpecifyKind(h.HolidayDate.Date, DateTimeKind.Utc);
+                if (h.HolidayDate.Year < 2000) throw AppException.Validation("holidayDate", "Holiday date is required.");
+                break;
+            case LeaveType lt:
+                if (lt.AnnualQuota < 0 || lt.MaxCarryForward < 0) throw AppException.Validation("annualQuota", "Quota cannot be negative.");
+                break;
+            case SalaryStructure ss:
+                if (new[] { ss.Basic, ss.Hra, ss.SpecialAllowance, ss.OtherAllowance, ss.ProfessionalTax, ss.TdsMonthly, ss.OtherDeduction }.Any(v => v < 0))
+                    throw AppException.Validation("basic", "Amounts cannot be negative.");
+                if (ss.Basic <= 0) throw AppException.Validation("basic", "Basic salary is required.");
+                ss.EffectiveFrom = DateTime.SpecifyKind(ss.EffectiveFrom.Date, DateTimeKind.Utc);
+                break;
+            case WorkCenter wc:
+                if (wc.CostPerHour < 0 || wc.CapacityHoursPerDay is < 0 or > 24) throw AppException.Validation("costPerHour", "Enter a valid rate and capacity (0–24 h).");
+                break;
             case AssetMaintenance m:
                 if (m.Status == MaintenanceStatus.Completed && m.CompletedDate is null) m.CompletedDate = DateTime.UtcNow;
                 if (m.Status == MaintenanceStatus.InProgress && m.MaintenanceType == MaintenanceType.Repair)
@@ -299,6 +375,9 @@ public class MasterDataService(IAppDbContext db, PermissionService permissions, 
         if (entity is Warehouse && await db.Set<StockBalance>().AnyAsync(b => b.WarehouseId == id && b.Quantity != 0, ct))
             throw AppException.Validation("warehouse", "Warehouse still holds stock. Transfer it before deleting.");
         if (entity is Asset { Status: AssetStatus.Assigned }) throw AppException.Validation("asset", "Return the asset before deleting it.");
+        if (entity is Account acc && (acc.IsSystem || await db.Set<JournalLine>().AnyAsync(l => l.AccountId == id, ct) || await db.Set<Account>().AnyAsync(a => a.ParentId == id, ct)))
+            throw AppException.Validation("account", "System accounts and accounts with postings or sub-accounts cannot be deleted.");
+        if (entity is Lead { Status: "Converted" }) throw AppException.Validation("lead", "Converted leads cannot be deleted.");
         if (entity is ISoftDelete) db.Set<T>().Remove(entity); // converted to soft delete by the context
         else
         {

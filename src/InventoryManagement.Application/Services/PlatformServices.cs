@@ -21,6 +21,10 @@ public class PlanService(IAppDbContext db)
         EntityPatcher.Apply(plan, body, new[] { "IsSystem" });
         if (body.TryGetProperty("enabledModules", out var mods) && mods.ValueKind == JsonValueKind.Array)
             plan.EnabledModulesJson = JsonSerializer.Serialize(mods.EnumerateArray().Select(m => m.GetString()).Where(c => c != null && ModuleCatalog.ByCode.ContainsKey(c)).Distinct());
+        if (body.TryGetProperty("productSeats", out var seats) && seats.ValueKind == JsonValueKind.Object)
+            plan.ProductSeatsJson = JsonSerializer.Serialize(seats.EnumerateObject()
+                .Where(p => ModuleCatalog.LicenceProducts.ContainsKey(p.Name.ToUpperInvariant()) && p.Value.ValueKind == JsonValueKind.Number && p.Value.GetInt32() >= 0)
+                .ToDictionary(p => p.Name.ToUpperInvariant(), p => p.Value.GetInt32()));
         if (body.TryGetProperty("enabledFeatures", out var feats) && feats.ValueKind == JsonValueKind.Array)
             plan.EnabledFeaturesJson = JsonSerializer.Serialize(feats.EnumerateArray().Select(m => m.GetString()));
         plan.Code = (plan.Code ?? "").Trim().ToUpperInvariant();
@@ -53,7 +57,7 @@ public class PlanService(IAppDbContext db)
 public class LicenceService(IAppDbContext db, ILicenceSigner signer, ITenantContext tenant, ICurrentUser current, PermissionService permissions, IJwtTokenService jwt)
 {
     public record GenerateRequest(Guid OrganisationId, Guid PlanId, DateTime? StartDate, DateTime? ExpiryDate, int? AllowedUsers, int? AllowedBranches,
-        int? AllowedWarehouses, List<string>? Modules, string? Notes);
+        int? AllowedWarehouses, List<string>? Modules, string? Notes, Dictionary<string, int>? Seats = null);
 
     public async Task<LicenceKey> GenerateAsync(GenerateRequest req, Guid? reissuedFrom = null, CancellationToken ct = default)
     {
@@ -65,14 +69,16 @@ public class LicenceService(IAppDbContext db, ILicenceSigner signer, ITenantCont
         var modules = req.Modules is { Count: > 0 } ? req.Modules.Where(ModuleCatalog.ByCode.ContainsKey).ToArray()
             : JsonSerializer.Deserialize<string[]>(plan.EnabledModulesJson) ?? Array.Empty<string>();
         var number = $"LIC-{DateTime.UtcNow:yyyyMM}-{Convert.ToHexString(RandomNumberGenerator.GetBytes(4))}";
+        var seats = req.Seats is { Count: > 0 } ? req.Seats.Where(s => ModuleCatalog.LicenceProducts.ContainsKey(s.Key.ToUpperInvariant()) && s.Value >= 0).ToDictionary(s => s.Key.ToUpperInvariant(), s => s.Value)
+            : JsonSerializer.Deserialize<Dictionary<string, int>>(plan.ProductSeatsJson) ?? new();
         var payload = new LicencePayload(number, org.Id, org.Code, plan.Id, plan.Code, start, expiry,
-            req.AllowedUsers ?? plan.MaxUsers, req.AllowedBranches ?? plan.MaxBranches, req.AllowedWarehouses ?? plan.MaxWarehouses, modules, DateTime.UtcNow);
+            req.AllowedUsers ?? plan.MaxUsers, req.AllowedBranches ?? plan.MaxBranches, req.AllowedWarehouses ?? plan.MaxWarehouses, modules, DateTime.UtcNow, seats);
         var token = signer.Sign(payload);
         var key = new LicenceKey
         {
             LicenceNumber = number, OrganisationId = org.Id, PlanId = plan.Id, StartDate = start, ExpiryDate = expiry,
             AllowedUsers = payload.Users, AllowedBranches = payload.Branches, AllowedWarehouses = payload.Warehouses,
-            AllowedModulesJson = JsonSerializer.Serialize(modules), Token = token, TokenHash = jwt.Hash(token), Status = LicenceStatus.Generated,
+            AllowedModulesJson = JsonSerializer.Serialize(modules), ProductSeatsJson = JsonSerializer.Serialize(seats), Token = token, TokenHash = jwt.Hash(token), Status = LicenceStatus.Generated,
             GeneratedByName = current.UserName, ReissuedFromId = reissuedFrom, Notes = req.Notes
         };
         db.Set<LicenceKey>().Add(key);
@@ -126,7 +132,7 @@ public class LicenceService(IAppDbContext db, ILicenceSigner signer, ITenantCont
         old.Status = LicenceStatus.Superseded;
         await db.SaveChangesAsync(ct);
         return await GenerateAsync(new GenerateRequest(old.OrganisationId, old.PlanId, old.StartDate, old.ExpiryDate, old.AllowedUsers, old.AllowedBranches,
-            old.AllowedWarehouses, JsonSerializer.Deserialize<List<string>>(old.AllowedModulesJson), $"Reissue of {old.LicenceNumber}"), old.Id, ct);
+            old.AllowedWarehouses, JsonSerializer.Deserialize<List<string>>(old.AllowedModulesJson), $"Reissue of {old.LicenceNumber}", JsonSerializer.Deserialize<Dictionary<string, int>>(old.ProductSeatsJson)), old.Id, ct);
     }
 
     /// <summary>Verifies a token's signature without touching subscriptions (works offline with the public key).</summary>
@@ -183,8 +189,10 @@ public class LicenceService(IAppDbContext db, ILicenceSigner signer, ITenantCont
             OrganisationId = orgId, PlanId = plan.Id, StartDate = payload.Start, EndDate = payload.Exp, GraceDays = plan.GraceDays,
             Status = SubscriptionStatus.Active, IsCurrent = true, LicenceKeyId = key.Id,
             MaxUsers = payload.Users, MaxBranches = payload.Branches, MaxWarehouses = payload.Warehouses, MaxProducts = plan.MaxProducts,
+            ProductSeatsJson = JsonSerializer.Serialize(payload.Seats ?? new Dictionary<string, int>()),
             Notes = $"Activated with licence {key.LicenceNumber}"
         });
+        await LicenceSeatService.TrimAsync(db, orgId, payload.Seats ?? new Dictionary<string, int>(), ct);
         // Licence may grant extra modules: enable them for the organisation
         foreach (var code in payload.Modules.Where(ModuleCatalog.ByCode.ContainsKey))
         {
