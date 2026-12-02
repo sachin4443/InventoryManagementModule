@@ -4,7 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>Inventory Management – One Solution</title>
+    <script>
+      // Apply the saved theme before the first paint (light by default) to avoid a flash.
+      try { document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('imos.theme') === 'dark' ? 'dark' : 'light') } catch (e) { document.documentElement.setAttribute('data-bs-theme', 'light') }
+    </script>
   </head>
   <body>
     <div id="root"></div>

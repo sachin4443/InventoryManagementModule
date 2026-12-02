@@ -13,6 +13,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.2.6",
     "@hookform/resolvers": "^7.0.10",
     "@microsoft/signalr": "^11.0.0",
     "axios": "^1.21.1",

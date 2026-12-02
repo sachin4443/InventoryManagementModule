@@ -23,25 +23,35 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState>(null as unknown as AuthState)
 
+const THEME_KEY = 'imos.theme'
+export const storedTheme = (): 'light' | 'dark' => { try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light' } catch { return 'light' } }
+
+/** Applies theme, accent colour and density to the whole document. Light is the default; the choice is persisted locally and in the user's preferences. */
 export function applyTheme(prefs: Preferences | null, branding: Branding | null) {
   const root = document.documentElement
-  const theme = prefs?.theme ?? (branding?.defaultTheme === 'dark' ? 'dark' : 'light')
+  const theme = prefs?.theme ?? (branding?.defaultTheme === 'dark' ? 'dark' : storedTheme())
   root.setAttribute('data-bs-theme', theme)
-  const primary = prefs?.themeColor || branding?.primaryColor || '#2563eb'
+  try { localStorage.setItem(THEME_KEY, theme) } catch { /* storage unavailable */ }
+  const primary = prefs?.themeColor || branding?.primaryColor || '#4f46e5'
   root.style.setProperty('--app-primary', primary)
   root.style.setProperty('--bs-primary', primary)
   root.style.setProperty('--bs-primary-rgb', hexToRgb(primary))
-  root.style.setProperty('--bs-link-color', primary)
   root.style.setProperty('--bs-link-color-rgb', hexToRgb(primary))
   root.style.setProperty('--app-secondary', branding?.secondaryColor || '#64748b')
-  root.style.setProperty('--app-sidebar', branding?.sidebarColor || (theme === 'dark' ? '#0f172a' : '#111827'))
-  root.style.setProperty('--app-header', branding?.headerColor || (theme === 'dark' ? '#111827' : '#ffffff'))
+  // Organisation sidebar colour is used as the navigation accent; the shell itself follows the light / dark theme.
+  if (branding?.sidebarColor) root.style.setProperty('--app-sidebar-accent', branding.sidebarColor); else root.style.removeProperty('--app-sidebar-accent')
   root.style.setProperty('--app-button', branding?.buttonColor || primary)
   root.setAttribute('data-density', prefs?.tableDensity ?? 'normal')
   if (branding?.faviconUrl) {
     const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
     if (link) link.href = branding.faviconUrl
   }
+}
+
+/** Instant theme switch for any screen (also used before login). */
+export function setThemeMode(theme: 'light' | 'dark') {
+  document.documentElement.setAttribute('data-bs-theme', theme)
+  try { localStorage.setItem(THEME_KEY, theme) } catch { /* ignore */ }
 }
 
 function hexToRgb(hex: string) {
@@ -62,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => {
     tokenStore.set(null)
     setUser(null); setMenu([]); setPermissions({}); setSubscription(null); setBranding(null); setPreferences(null)
-    applyTheme(null, null)
+    applyTheme({ theme: storedTheme() } as Preferences, null)
   }, [])
 
   const reload = useCallback(async () => {
@@ -109,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clear])
 
   const savePreferences = useCallback(async (p: Partial<Preferences>) => {
+    if (p.theme) setThemeMode(p.theme) // switch instantly, persist in the background
     const updated = await api.put<Preferences>('/me/preferences', p)
     setPreferences(updated)
     configureFormatting({ dateFormat: updated.dateFormat || branding?.dateFormat })

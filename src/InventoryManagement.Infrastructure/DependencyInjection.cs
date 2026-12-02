@@ -62,6 +62,7 @@ public static class DependencyInjection
         services.AddScoped<ReportService>();
         services.AddScoped<DashboardService>();
         services.AddScoped<LicenceSeatService>();
+        services.AddScoped<ProfileService>();
         services.AddScoped<GstComplianceService>();
         services.AddScoped<FinanceService>();
         services.AddScoped<SubcontractService>();

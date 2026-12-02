@@ -15,23 +15,34 @@ export function AuthCard({ title, subtitle, children, wide }: { title: string; s
   const [params] = useSearchParams()
   const org = params.get('org') ?? localStorage.getItem('imos.lastOrg')
   useEffect(() => { if (org) api.get(`/public/branding/${org}`).then((b) => { setBrand(b); document.documentElement.style.setProperty('--app-primary', b.primaryColor) }).catch(() => {}) }, [org])
+  const name = brand?.name ?? 'Inventory Management'
   return (
-    <div className="auth-bg d-flex align-items-center justify-content-center p-3">
-      <div className="card shadow-sm w-100" style={{ maxWidth: wide ? 720 : 430 }}>
-        <div className="card-body p-4 p-md-5">
-          <div className="d-flex align-items-center gap-2 mb-3">
-            {brand?.logoUrl ? <img src={brand.logoUrl} alt="" style={{ height: 40 }} /> : <div className="bg-primary text-white rounded-3 p-2"><Boxes size={24} /></div>}
-            <div>
-              <div className="fw-bold">{brand?.name ?? 'Inventory Management'}</div>
-              <div className="small text-secondary">{brand ? 'Powered by One Solution' : 'One Solution · SaaS ERP'}</div>
-            </div>
+    <div className="auth-shell">
+      <aside className="auth-aside">
+        <div className="d-flex align-items-center gap-2">
+          {brand?.logoUrl ? <img src={brand.logoUrl} alt="" style={{ height: 34, background: '#fff', borderRadius: 8, padding: 3 }} /> : <span className="sb-logo" style={{ background: 'rgba(255,255,255,.18)' }}><Boxes size={17} /></span>}
+          <span className="fw-semibold">{name}</span>
+        </div>
+        <div>
+          <h2>{brand?.loginBannerText ?? 'Run inventory, purchase, sales, finance and people on one platform.'}</h2>
+          {[['Real-time stock ledger', 'Batch, serial and expiry tracking across every warehouse.'], ['GST-ready ERP', 'E-invoice, e-way bill, GSTR reports and double-entry books.'], ['Secure multi-tenant SaaS', 'Role-based access, licence seats and complete data isolation.']].map(([t, d]) => (
+            <div key={t} className="auth-feature"><CheckCircle2 size={18} /><div><div className="fw-semibold text-white">{t}</div><div style={{ opacity: .8 }}>{d}</div></div></div>
+          ))}
+        </div>
+        <div className="small" style={{ opacity: .7 }}>{brand ? 'Powered by One Solution' : 'One Solution · SaaS ERP'} · © {new Date().getFullYear()}</div>
+      </aside>
+      <main className="auth-main">
+        <div className={`auth-form ${wide ? 'wide' : ''}`}>
+          <div className="d-flex align-items-center gap-2 mb-4 d-lg-none">
+            {brand?.logoUrl ? <img src={brand.logoUrl} alt="" style={{ height: 32 }} /> : <span className="sb-logo"><Boxes size={17} /></span>}
+            <span className="fw-semibold">{name}</span>
           </div>
-          {brand?.loginBannerText && <div className="alert alert-light small py-2">{brand.loginBannerText}</div>}
-          <h1 className="h4 fw-bold mb-1">{title}</h1>
-          {subtitle && <p className="text-secondary small">{subtitle}</p>}
+          {brand?.loginBannerText && <div className="alert alert-light small py-2 d-lg-none">{brand.loginBannerText}</div>}
+          <h1 className="mb-1">{title}</h1>
+          {subtitle && <p className="text-secondary mb-4">{subtitle}</p>}
           {children}
         </div>
-      </div>
+      </main>
     </div>
   )
 }

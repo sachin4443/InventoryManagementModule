@@ -5,7 +5,7 @@ import { api } from '../../api/client'
 import { useAuth } from '../../contexts/AuthContext'
 import { DataTable } from '../../components/DataTable'
 import { DynamicForm, EntitySelect, ImageUpload, SimpleSelect, applyServerErrors, type FieldDef } from '../../components/forms'
-import { KeyValue, Modal, PageHeader, Skeleton, StatusBadge, Tabs, useConfirm } from '../../components/ui'
+import { KeyValue, Modal, PageHeader, Skeleton, StatusBadge, useConfirm } from '../../components/ui'
 import { ACTIONS, flagValue, fmtDate, fmtDateTime, hasFlag, humanize, toMask } from '../../utils/format'
 
 // ---------------- Employees ----------------
@@ -266,44 +266,6 @@ export function SubscriptionPage() {
         <div className="col-lg-6"><div className="card"><div className="card-header bg-transparent fw-semibold">Activation history</div><ul className="list-group list-group-flush small">{d.activations.length === 0 && <li className="list-group-item text-secondary">None</li>}{d.activations.map((a: any) => <li key={a.id} className="list-group-item">{fmtDateTime(a.createdAt)} – <span className={a.success ? 'text-success' : 'text-danger'}>{a.message}</span> ({a.mode})</li>)}</ul></div></div>
         <div className="col-12"><div className="card"><div className="card-header bg-transparent fw-semibold">Available plans</div><div className="card-body row g-2">{d.plans.map((p: any) => <div className="col-md-3" key={p.code}><div className="border rounded p-2 h-100"><b>{p.name}</b><div>{p.isFree ? 'Free forever' : `₹${p.price} / ${p.billingType}`}</div><div className="small text-secondary">{p.maxUsers} users · {p.maxWarehouses} warehouses · {p.maxProducts} products</div></div></div>)}<div className="small text-secondary">Contact your platform administrator to purchase or renew a plan.</div></div></div></div>
       </div>
-    </>
-  )
-}
-
-export function ProfilePage() {
-  const { user, preferences, savePreferences, reload } = useAuth()
-  const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirm: '' })
-  const [profile, setProfile] = useState({ fullName: user?.fullName ?? '', mobile: '', profileImageUrl: user?.profileImageUrl ?? null })
-  const [tab, setTab] = useState('preferences')
-  const [sessions, setSessions] = useState<any[]>([])
-  useEffect(() => { if (tab === 'sessions') api.get<any[]>('/auth/sessions').then(setSessions) }, [tab])
-  if (!preferences) return <Skeleton />
-  const notif = (() => { try { return JSON.parse(preferences.notificationPrefsJson) } catch { return { inApp: true, email: true, sms: false } } })()
-  return (
-    <>
-      <PageHeader title="Profile & personalisation" subtitle={`${user?.fullName} · ${user?.email}`} />
-      <Tabs active={tab} onChange={setTab} tabs={[{ key: 'preferences', label: 'Preferences' }, { key: 'profile', label: 'Profile' }, { key: 'password', label: 'Password' }, { key: 'sessions', label: 'Sessions' }]} />
-      {tab === 'preferences' && <div className="card"><div className="card-body row g-3">
-        <div className="col-md-4"><label className="form-label">Theme</label><select className="form-select" value={preferences.theme} onChange={(e) => savePreferences({ theme: e.target.value as any })}><option value="light">Light</option><option value="dark">Dark</option></select></div>
-        <div className="col-md-4"><label className="form-label">Theme colour</label><div className="d-flex gap-2"><input type="color" className="form-control form-control-color" value={preferences.themeColor ?? '#2563eb'} onChange={(e) => savePreferences({ themeColor: e.target.value })} /><button className="btn btn-light btn-sm" onClick={() => savePreferences({ themeColor: null })}>Use organisation colour</button></div></div>
-        <div className="col-md-4"><label className="form-label">Table density</label><select className="form-select" value={preferences.tableDensity} onChange={(e) => savePreferences({ tableDensity: e.target.value })}><option value="compact">Compact</option><option value="normal">Normal</option><option value="comfortable">Comfortable</option></select></div>
-        <div className="col-md-4"><label className="form-label">Sidebar</label><select className="form-select" value={preferences.sidebarCollapsed ? '1' : '0'} onChange={(e) => savePreferences({ sidebarCollapsed: e.target.value === '1' })}><option value="0">Expanded</option><option value="1">Collapsed</option></select></div>
-        <div className="col-md-4"><label className="form-label">Language</label><select className="form-select" value={preferences.language} onChange={(e) => savePreferences({ language: e.target.value })}><option value="en">English</option><option value="hi">हिन्दी (labels in English)</option></select></div>
-        <div className="col-md-4"><label className="form-label">Date format</label><select className="form-select" value={preferences.dateFormat ?? ''} onChange={(e) => savePreferences({ dateFormat: e.target.value || null })}><option value="">Organisation default</option>{['dd-MM-yyyy', 'dd/MM/yyyy', 'MM/dd/yyyy', 'yyyy-MM-dd', 'dd MMM yyyy'].map((f) => <option key={f}>{f}</option>)}</select></div>
-        <div className="col-12"><label className="form-label">Notifications</label><div className="d-flex gap-3">{['inApp', 'email', 'sms'].map((k) => <div className="form-check" key={k}><input id={`n-${k}`} type="checkbox" className="form-check-input" checked={!!notif[k]} onChange={(e) => savePreferences({ notificationPrefsJson: JSON.stringify({ ...notif, [k]: e.target.checked }) })} /><label htmlFor={`n-${k}`} className="form-check-label">{humanize(k)}</label></div>)}</div></div>
-      </div></div>}
-      {tab === 'profile' && <div className="card"><div className="card-body row g-3">
-        <div className="col-md-6"><label className="form-label">Full name</label><input className="form-control" value={profile.fullName} onChange={(e) => setProfile({ ...profile, fullName: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Mobile</label><input className="form-control" value={profile.mobile} onChange={(e) => setProfile({ ...profile, mobile: e.target.value })} /></div>
-        <div className="col-md-6"><label className="form-label">Photo</label><ImageUpload value={profile.profileImageUrl} onChange={(v) => setProfile({ ...profile, profileImageUrl: v })} entityType="ProfileImage" /></div>
-        <div className="col-12 d-flex gap-2"><button className="btn btn-primary" onClick={async () => { try { await api.put('/me/profile', profile); toast.success('Profile saved'); reload() } catch (e) { applyServerErrors(e) } }}>Save profile</button>
-          {!user?.emailConfirmed && <button className="btn btn-outline-secondary" onClick={async () => { try { await api.post('/auth/send-verification'); toast.success('Verification email sent') } catch (e) { applyServerErrors(e) } }}>Verify email</button>}</div>
-      </div></div>}
-      {tab === 'password' && <div className="card" style={{ maxWidth: 480 }}><div className="card-body d-grid gap-3">
-        {(['currentPassword', 'newPassword', 'confirm'] as const).map((k) => <div key={k}><label className="form-label">{humanize(k)}</label><input type="password" className="form-control" value={pw[k]} onChange={(e) => setPw({ ...pw, [k]: e.target.value })} /></div>)}
-        <button className="btn btn-primary" onClick={async () => { if (pw.newPassword !== pw.confirm) { toast.error('Passwords do not match'); return } try { await api.post('/auth/change-password', pw); toast.success('Password changed'); setPw({ currentPassword: '', newPassword: '', confirm: '' }); reload() } catch (e) { applyServerErrors(e) } }}>Change password</button>
-      </div></div>}
-      {tab === 'sessions' && <div className="card"><ul className="list-group list-group-flush">{sessions.map((s) => <li key={s.sessionId} className="list-group-item d-flex justify-content-between align-items-center small"><span>{s.userAgent?.slice(0, 80)}<br /><span className="text-secondary">{s.createdByIp} · last active {fmtDateTime(s.lastUsedAt)}</span></span><button className="btn btn-sm btn-outline-danger" onClick={async () => { await api.del(`/auth/sessions/${s.sessionId}`); setSessions(sessions.filter((x) => x.sessionId !== s.sessionId)) }}>Sign out</button></li>)}</ul></div>}
     </>
   )
 }

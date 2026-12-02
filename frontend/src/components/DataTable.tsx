@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { ChevronDown, ChevronUp, RefreshCw, Search } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, RefreshCw, Search } from 'lucide-react'
 import { api, type Paged } from '../api/client'
 import { EmptyState, ErrorState, Skeleton, useDebounced } from './ui'
 
@@ -67,25 +67,25 @@ export function DataTable<T extends Record<string, any>>({ endpoint, columns, pa
 
   return (
     <div className="card">
-      <div className="card-body border-bottom d-flex flex-wrap gap-2 align-items-center py-2">
-        <div className="input-group input-group-sm" style={{ maxWidth: 320 }}>
-          <span className="input-group-text"><Search size={14} /></span>
-          <input className="form-control" placeholder={searchPlaceholder} value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search" />
+      <div className="dt-toolbar">
+        <div className="search-input">
+          <Search size={14} />
+          <input className="form-control form-control-sm" placeholder={searchPlaceholder} value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search" />
         </div>
         {filters}
-        <div className="ms-auto d-flex gap-2 flex-wrap">
+        <div className="ms-auto d-flex gap-2 flex-wrap align-items-center">
           {toolbar}
-          <button className="btn btn-sm btn-outline-secondary" onClick={load} title="Refresh" aria-label="Refresh"><RefreshCw size={14} /></button>
+          <button className="btn btn-sm btn-outline-secondary btn-icon" onClick={load} title="Refresh" aria-label="Refresh"><RefreshCw size={14} className={loading ? 'spin' : ''} /></button>
         </div>
       </div>
-      {error ? <div className="p-3"><ErrorState message={error} onRetry={load} /></div> : loading && !data ? <Skeleton rows={6} /> : (
+      {error ? <div className="p-3"><ErrorState message={error} onRetry={load} /></div> : loading && !data ? <div className="p-2"><Skeleton rows={6} /></div> : (
         <div className="table-responsive">
           <table className="table table-hover mb-0 table-cards">
             <thead>
               <tr>
                 {columns.map((c) => (
                   <th key={c.key} className={`${c.className ?? ''} ${c.sortable ? 'th-sort' : ''}`} onClick={() => toggleSort(c)}>
-                    {c.label}{sort.key === c.key && (sort.desc ? <ChevronDown size={12} /> : <ChevronUp size={12} />)}
+                    <span className="d-inline-flex align-items-center gap-1">{c.label}{sort.key === c.key && (sort.desc ? <ChevronDown size={12} /> : <ChevronUp size={12} />)}</span>
                   </th>
                 ))}
                 {actions && <th className="text-end">Actions</th>}
@@ -108,18 +108,30 @@ export function DataTable<T extends Record<string, any>>({ endpoint, columns, pa
         </div>
       )}
       {data && data.total > 0 && (
-        <div className="card-footer d-flex flex-wrap align-items-center gap-2 small">
-          <span className="text-secondary">{(data.page - 1) * data.pageSize + 1}–{Math.min(data.page * data.pageSize, data.total)} of {data.total}</span>
+        <div className="dt-footer">
+          <span>Showing <b className="text-body">{(data.page - 1) * data.pageSize + 1}–{Math.min(data.page * data.pageSize, data.total)}</b> of <b className="text-body">{data.total}</b></span>
           <select className="form-select form-select-sm w-auto" value={size} onChange={(e) => { setSize(Number(e.target.value)); setPage(1) }} aria-label="Page size">
             {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n} / page</option>)}
           </select>
-          <div className="ms-auto btn-group btn-group-sm">
-            <button className="btn btn-outline-secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Prev</button>
-            <span className="btn btn-outline-secondary disabled">{data.page} / {Math.max(1, data.totalPages)}</span>
-            <button className="btn btn-outline-secondary" disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)}>Next</button>
+          <div className="ms-auto pager">
+            <button className="btn btn-sm btn-outline-secondary btn-icon" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} aria-label="Previous page"><ChevronLeft size={14} /></button>
+            {pages(data.page, Math.max(1, data.totalPages)).map((p, i) => p === 0
+              ? <span key={`e${i}`} className="px-1 text-secondary">…</span>
+              : <button key={p} className={`btn btn-sm ${p === data.page ? 'page-current' : 'btn-ghost'}`} onClick={() => setPage(p)}>{p}</button>)}
+            <button className="btn btn-sm btn-outline-secondary btn-icon" disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)} aria-label="Next page"><ChevronRight size={14} /></button>
           </div>
         </div>
       )}
     </div>
   )
+}
+
+/** Compact page list: 1 … 4 5 6 … 20 (0 = ellipsis). */
+function pages(current: number, total: number): number[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  const set = new Set([1, total, current - 1, current, current + 1].filter((p) => p >= 1 && p <= total))
+  const sorted = [...set].sort((a, b) => a - b)
+  const out: number[] = []
+  sorted.forEach((p, i) => { if (i > 0 && p - sorted[i - 1] > 1) out.push(0); out.push(p) })
+  return out
 }

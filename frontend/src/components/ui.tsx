@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import * as L from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { humanize } from '../utils/format'
 
 const ICONS: Record<string, L.LucideIcon> = {
@@ -32,34 +33,41 @@ export function PageHeader({ title, subtitle, actions, breadcrumbs }: { title: s
       <div className="min-w-0">
         {breadcrumbs && (
           <nav aria-label="breadcrumb">
-            <ol className="breadcrumb small mb-1">
+            <ol className="breadcrumb">
               {breadcrumbs.map((b, i) => (
-                <li key={i} className={`breadcrumb-item ${i === breadcrumbs.length - 1 ? 'active' : ''}`}>{b.to ? <a href={b.to}>{b.label}</a> : b.label}</li>
+                <li key={i} className={`breadcrumb-item ${i === breadcrumbs.length - 1 ? 'active' : ''}`}>{b.to ? <Link to={b.to}>{b.label}</Link> : b.label}</li>
               ))}
             </ol>
           </nav>
         )}
         <h1>{title}</h1>
-        {subtitle && <div className="text-secondary small mt-1">{subtitle}</div>}
+        {subtitle && <div className="page-subtitle">{subtitle}</div>}
       </div>
-      {actions && <div className="d-flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="page-actions">{actions}</div>}
     </div>
   )
 }
 
+const TONES: Record<string, string> = { warning: 'warning', danger: 'danger', success: 'success', info: 'info' }
+
 export function StatCard({ label, value, icon, hint, tone }: { label: string; value: ReactNode; icon: string; hint?: ReactNode; tone?: string }) {
+  const toneClass = tone && TONES[tone] ? `tone-${TONES[tone]}` : ''
+  const custom = tone && !TONES[tone] ? { background: `color-mix(in srgb, ${tone} 14%, transparent)`, color: tone } : undefined
   return (
-    <div className="card stat-card h-100">
-      <div className="card-body d-flex gap-3 align-items-center">
-        <div className="icon" style={tone ? { background: `${tone}22`, color: tone } : undefined}><Icon name={icon} size={22} /></div>
-        <div className="min-w-0">
-          <div className="text-secondary small text-truncate">{label}</div>
-          <div className="value">{value}</div>
-          {hint && <div className="small text-secondary">{hint}</div>}
-        </div>
+    <div className={`card stat-card h-100 ${toneClass}`}>
+      <div className="card-body">
+        <div className="stat-top"><span className="stat-label" title={label}>{label}</span><span className="stat-icon" style={custom}><Icon name={icon} size={16} /></span></div>
+        <div className="stat-value">{value}</div>
+        {hint && <div className="stat-hint">{hint}</div>}
       </div>
     </div>
   )
+}
+
+/** Circular avatar with photo or initials. */
+export function Avatar({ name, src, size = 32, className = '' }: { name?: string | null; src?: string | null; size?: number; className?: string }) {
+  const initials = (name ?? '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?'
+  return <span className={`avatar ${className}`} style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38) }}>{src ? <img src={src} alt="" /> : initials}</span>
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -73,11 +81,11 @@ const STATUS_COLORS: Record<string, string> = {
 
 export function StatusBadge({ status }: { status?: string | null }) {
   if (!status) return null
-  return <span className={`badge text-bg-${STATUS_COLORS[status] ?? 'secondary'}`}>{humanize(status)}</span>
+  return <span className={`badge badge-status text-bg-${STATUS_COLORS[status] ?? 'secondary'}`}>{humanize(status)}</span>
 }
 
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
-  return <div className="d-flex align-items-center gap-2 text-secondary p-3"><div className="spinner-border spinner-border-sm" role="status" />{label}</div>
+  return <div className="d-flex align-items-center gap-2 text-secondary p-3 small"><div className="spinner-border spinner-border-sm" role="status" />{label}</div>
 }
 
 export function Skeleton({ rows = 5 }: { rows?: number }) {
@@ -87,8 +95,8 @@ export function Skeleton({ rows = 5 }: { rows?: number }) {
 export function EmptyState({ title = 'Nothing here yet', message, action }: { title?: string; message?: ReactNode; action?: ReactNode }) {
   return (
     <div className="empty-state">
-      <L.Inbox size={40} className="mb-2 opacity-50" />
-      <div className="fw-semibold">{title}</div>
+      <div className="empty-icon"><L.Inbox size={20} /></div>
+      <div className="title">{title}</div>
       {message && <div className="small mt-1">{message}</div>}
       {action && <div className="mt-3">{action}</div>}
     </div>
@@ -98,7 +106,7 @@ export function EmptyState({ title = 'Nothing here yet', message, action }: { ti
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="alert alert-danger d-flex align-items-center justify-content-between gap-2 m-0">
-      <span><L.CircleAlert size={16} className="me-2" />{message}</span>
+      <span className="d-flex align-items-center gap-2"><L.CircleAlert size={16} />{message}</span>
       {onRetry && <button className="btn btn-sm btn-outline-danger" onClick={onRetry}>Retry</button>}
     </div>
   )
@@ -144,12 +152,15 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
-      <Modal show={!!state} title={state?.title ?? 'Please confirm'} onClose={() => close(false)} size="sm"
+      <Modal show={!!state} title={state?.title ?? 'Please confirm'} onClose={() => close(false)}
         footer={<>
           <button className="btn btn-light" onClick={() => close(false)}>Cancel</button>
           <button className={`btn btn-${state?.variant ?? 'primary'}`} disabled={!!state?.input?.required && !value.trim()} onClick={() => close(true)}>{state?.confirmText ?? 'Confirm'}</button>
         </>}>
-        <div>{state?.message}</div>
+        <div className="d-flex gap-3">
+          <div className={`confirm-icon ${state?.variant ?? ''}`}>{state?.variant === 'danger' ? <L.TriangleAlert size={18} /> : state?.variant === 'success' ? <L.CircleCheck size={18} /> : <L.Info size={18} />}</div>
+          <div className="pt-1 min-w-0" style={{ color: 'var(--text-2)' }}>{state?.message}</div>
+        </div>
         {state?.input && (
           <div className="mt-3">
             <label className="form-label">{state.input.label}</label>
@@ -189,7 +200,7 @@ export function useInterval(fn: () => void, ms: number) {
 
 export function KeyValue({ items }: { items: [string, ReactNode][] }) {
   return (
-    <dl className="row mb-0 small">
+    <dl className="row mb-0 kv">
       {items.map(([k, v]) => (
         <div className="col-sm-6 col-lg-4 mb-2" key={k}>
           <dt className="text-secondary fw-normal">{k}</dt>

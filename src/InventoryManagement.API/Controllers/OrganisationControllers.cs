@@ -14,14 +14,14 @@ namespace InventoryManagement.API.Controllers;
 
 [ApiController, Authorize]
 [Route("api/v1/me")]
-public class MeController(MenuService menu, OrganisationSettingsService settings, PermissionService permissions) : ControllerBase
+public class MeController(MenuService menu, OrganisationSettingsService settings, PermissionService permissions, ProfileService profiles) : ControllerBase
 {
     [HttpGet("menu")] public Task<object> Menu(CancellationToken ct) => menu.GetAsync(ct);
     [HttpGet("preferences")] public Task<UserPreference> Preferences(CancellationToken ct) => settings.GetPreferencesAsync(ct);
     [HttpPut("preferences")] public Task<UserPreference> SavePreferences(JsonElement body, CancellationToken ct) => settings.UpdatePreferencesAsync(body, ct);
 
-    public record ProfileInput(string FullName, string? Mobile, string? ProfileImageUrl);
-    [HttpPut("profile")] public async Task<IActionResult> Profile(ProfileInput input, CancellationToken ct) { await settings.UpdateProfileAsync(input.FullName, input.Mobile, input.ProfileImageUrl, ct); return Ok(); }
+    [HttpGet("profile")] public Task<object> GetProfile(CancellationToken ct) => profiles.GetAsync(ct);
+    [HttpPut("profile")] public Task<object> Profile(ProfileService.ProfileUpdate input, CancellationToken ct) => profiles.UpdateAsync(input, ct);
 
     [HttpGet("branding")]
     public async Task<object?> Branding(CancellationToken ct)
