@@ -2,7 +2,16 @@
 
 Multi-tenant SaaS ERP & inventory management platform – **ASP.NET Core (.NET 10) + EF Core 10 + PostgreSQL** backend and **React + Vite + TypeScript + Bootstrap 5** frontend.
 
-One application and one database serve many organisations with complete data isolation. A Root Admin creates organisations, chooses their **business type** (General ERP, Retail/Wholesale, Manufacturing, IT Hardware, E-Commerce, Printing/Stationery, Other) and **inventory level** (Basic, Complete, Advanced ERP); the platform then provisions modules, menus, roles, permissions, defaults and a subscription automatically. Organisations run purchase, sales, stock, assets, manufacturing, tasks, approvals, reports and Tally integration on an immutable stock ledger.
+One application and one database serve many organisations with complete data isolation. A Root Admin creates organisations, chooses their **business type** (General ERP, Retail/Wholesale, Manufacturing, IT Hardware, E-Commerce, Printing/Stationery, Other) and **inventory level** (Basic, Complete, Advanced ERP); the platform then provisions modules, menus, roles, permissions, defaults and a subscription automatically. Organisations run purchase, sales, stock, assets, manufacturing, tasks, approvals, reports and Tally integration on an immutable stock ledger – plus a complete ERP layer:
+
+* **Licensing** – plans and ECDSA-signed licence keys control modules, limits and **named-user seats per product** (Inventory, Purchase, Sales, CRM, Manufacturing, Finance, HRMS, GST).
+* **GST** – CGST/SGST/IGST/cess by place of supply, GSTR-1 / GSTR-3B / HSN reports, **e-invoice (IRN + QR)** and **e-way bill** (manual JSON mode or GSP API).
+* **Manufacturing** – BOM, routing on work centres, production with partial output, **MRP**, and **third-party work orders** (job-work challans, ITC-04).
+* **Finance** – chart of accounts, automatic double-entry postings, vouchers, period lock, bank reconciliation, trial balance, P&L, balance sheet.
+* **CRM** – leads, follow-ups, opportunity pipeline, quotation → sales order (auto-won).
+* **HRMS** – holidays, leave, attendance, payroll (PF/ESI/PT/TDS), payslips and employee self-service.
+
+The **Process Flows** page in the app links every end-to-end flow (procure-to-pay, lead-to-cash, plan-to-produce, job work, hire-to-pay, record-to-report).
 
 ## Quick start
 

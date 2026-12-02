@@ -166,6 +166,43 @@ public class ErpFlowTests(ApiFactory f)
     }
 
     [Fact]
+    public async Task Bom_routing_flows_into_production_operations_partial_output_and_mrp()
+    {
+        var (token, _, _) = await f.CreateOrganisationAsync("BIZ-TEST", "MANUFACTURING", "ADVANCED");
+        var c = f.Client(token); var d = new OrgData(c);
+        var wh = await d.WarehouseAsync(); var rm = await d.ProductAsync("Steel sheet", 50, reorder: 30); var fg = await d.ProductAsync("Steel cabinet", 400);
+        await d.PostDocAsync("stock-inward", new { warehouseId = wh, items = new[] { new { productId = rm, quantity = 40, rate = 50 } } });
+        var wc = await Api.Post(c, "/api/v1/masters/work-centres", new { name = "Press shop", costPerHour = 600, capacityHoursPerDay = 8 });
+        var bom = await Api.Post(c, "/api/v1/production/boms", new { name = "Cabinet", productId = fg, outputQuantity = 1, labourCost = 0, overheadCost = 0, isActive = true, items = new[] { new { productId = rm, quantity = 2, scrapPercent = 0 } } });
+        await Api.Put(c, $"/api/v1/manufacturing/boms/{bom.Id()}/operations", new[] { new { sequence = 10, name = "Press", workCenterId = wc.Id(), setupMinutes = 10, runMinutesPerUnit = 5 } });
+
+        var order = await Api.Post(c, "/api/v1/production/orders", new { jobType = "Production", billOfMaterialId = bom.Id(), productId = fg, plannedQuantity = 10, warehouseId = wh, outputWarehouseId = wh, labourCost = 0, overheadCost = 0, quotedPrice = 0 });
+        await Api.Post(c, $"/api/v1/production/orders/{order.Id()}/release");
+        await Api.Post(c, $"/api/v1/production/orders/{order.Id()}/issue");
+        var detail = await Api.Get(c, $"/api/v1/production/orders/{order.Id()}");
+        var op = detail!["operations"]![0]!;
+        Assert.Equal(60m, op.Dec("plannedMinutes"));            // 10 setup + 5 × 10
+        var progress = await Api.Post(c, $"/api/v1/manufacturing/operations/{op.Id()}/progress", new { minutes = 60, completedQuantity = 10, complete = true });
+        Assert.Equal(600m, progress.Dec("orderLabourCost"));    // 1 h × ₹600
+
+        var part = await Api.Post(c, $"/api/v1/production/orders/{order.Id()}/complete", new { quantity = 4, scrapQuantity = 0, rejectedQuantity = 0, partial = true });
+        Assert.Equal("InProgress", part!["status"]!.GetValue<string>());
+        Assert.Equal(160m, part.Dec("unitCost"));               // (20 × 50 material + 600 labour) / 10 planned
+        var last = await Api.Post(c, $"/api/v1/production/orders/{order.Id()}/complete", new { quantity = 6, scrapQuantity = 0, rejectedQuantity = 0 });
+        Assert.Equal("Completed", last!["status"]!.GetValue<string>());
+        Assert.Equal(160m, last.Dec("unitCost"));
+        Assert.Equal(10m, await d.StockAsync(fg, wh));
+
+        // MRP: steel sheet (20 left) is below its reorder level of 30 → purchase suggestion → requisition
+        var mrp = (await Api.Get(c, "/api/v1/manufacturing/mrp"))!.AsArray();
+        var line = mrp.First(x => x!["productId"]!.GetValue<string>() == rm)!;
+        Assert.Equal("Purchase", line["action"]!.GetValue<string>());
+        Assert.Equal(10m, line.Dec("netRequirement"));
+        var applied = await Api.Post(c, "/api/v1/manufacturing/mrp/apply", new { warehouseId = wh, lines = new[] { new { productId = rm, action = "Purchase", quantity = 10, billOfMaterialId = (string?)null } } });
+        Assert.NotNull(applied!["requisition"]);
+    }
+
+    [Fact]
     public void Payroll_statutory_calculation_caps_pf_and_skips_esi_above_ceiling()
     {
         var high = HrService.Calculate(new SalaryStructure { Basic = 30000, Hra = 15000, SpecialAllowance = 5000, ProfessionalTax = 200 }, 30, 0);

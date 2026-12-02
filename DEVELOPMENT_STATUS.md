@@ -1,6 +1,6 @@
 # Development Status – Inventory Management – One Solution
 
-Last updated: 2026-12-01. This file is the hand-over record for continuing development in later sessions. Status values are strict: **Done** means implemented end-to-end (database → API → UI) and exercised by automated tests or the browser acceptance run; **Partial** names exactly what is missing; nothing incomplete is marked Done.
+Last updated: 2026-12-02. This file is the hand-over record for continuing development in later sessions. Status values are strict: **Done** means implemented end-to-end (database → API → UI) and exercised by automated tests or the browser acceptance run; **Partial** names exactly what is missing; nothing incomplete is marked Done.
 
 ## Phase summary
 
@@ -13,6 +13,7 @@ Last updated: 2026-12-01. This file is the hand-over record for continuing devel
 | 5 Business modules – purchase, GRN, sales, returns, suppliers, customers, assets, manufacturing, business-specific screens | Done (see partial items) |
 | 6 Advanced – barcode/QR, batch/serial/expiry, approvals, notifications, tasks, reports, Tally | Done (Tally verified with mock server only) |
 | 7 Quality & deployment – security, isolation tests, automated tests, backup/restore, installers, PDF documentation | Done |
+| 8 ERP expansion – named-user licence seats, GST engine + e-invoice / e-way bill, third-party work orders, routing / MRP, double-entry finance, CRM, HRMS & payroll, process flows | Done (GSP API not verified against a live provider) |
 
 ## Module status
 
@@ -41,7 +42,18 @@ Last updated: 2026-12-01. This file is the hand-over record for continuing devel
 | Purchase: requisition, supplier quotations + comparison, PO + approval, GRN (partial), invoice, return, supplier payments, supplier ledger | Done | "Indent" is the requisition |
 | Sales: quotation, order (reservation), online orders + fulfilment, invoice, delivery challan, return + credit note, customer receipts, ledger, credit limit, retail/wholesale price lists, POS | Done | Shipping carrier / marketplace APIs not connected (tracking recorded manually) |
 | Assets: register, assignment (+approval), return, transfer, maintenance/repair/AMC, depreciation (SL/WDV), disposal (+approval), software licences, history | Done | |
-| Manufacturing: BOM, cost estimate, production / job / printing orders, material issue (WIP), finished goods, scrap, QC, costing | Done | Single-step output per order |
+| Manufacturing: BOM, cost estimate, production / job / printing orders, material issue (WIP), finished goods (partial + final), scrap, QC, costing | Done | Creating production orders and new BOMs was broken by a validation bug until this session (found by the new test, fixed) |
+| Work centres, BOM routing, operation time booking → labour cost, work-centre load | Done | No finite-capacity scheduling (load is reported, not levelled) |
+| MRP (sales-order + dependent demand, reorder levels, BOM explosion, open POs / production / job work) → requisition + production orders | Done | Single run on demand; no time-phased buckets or lead-time offsetting |
+| Third-party work orders: job-worker warehouse, challan (Rule 55 PDF), receipt with material consumption + job-work costing, material return, job-work invoice, ITC-04 register | Done | |
+| Named-user licence seats per product (plan + signed licence), assignment UI, enforcement (`NO_LICENCE_SEAT`), trimming on downgrade | Done | |
+| GST engine: place of supply, CGST/SGST vs IGST, cess, document & PDF split; GSTR-1 (B2B, B2C, CDNR, HSN), GSTR-3B summary | Done | Reports are for review / filing preparation; no direct GSTN return upload |
+| E-invoice: NIC v1.1 JSON + validation, manual IRN recording, cancel (24 h), QR on invoice PDF; GSP generate | Partial | Manual mode verified end-to-end. **GSP API mode not tested against a real GSP / NIC sandbox** (request format follows the common GSP convention) |
+| E-way bill: Part A/B JSON, manual EWB recording, validity, vehicle update, cancel; GSP generate | Partial | Same as e-invoice: GSP call untested against a live provider |
+| Finance: chart of accounts, automatic postings (purchase / sales invoices & returns, POS, payments, depreciation, payroll), manual vouchers with balance check, reversals, period lock, trial balance, P&L, balance sheet, ledger, day book, ageing, bank reconciliation (manual + statement import) | Done | Periodic inventory (stock value from the stock ledger); no multi-currency, no cost centres, no TDS/TCS on purchases |
+| CRM: leads, activities / follow-ups, conversion → customer + opportunity, pipeline Kanban, quotation link, auto-won on sales order, pipeline & lead-source reports | Done | No e-mail campaign / marketing automation |
+| HRMS: holidays, leave types, leave apply / approve / cancel with balances, attendance register + self check-in/out, salary structures, payroll (pro-rata, PF, ESI, PT, TDS), payroll journal, salary payment, payslip PDF, self-service, salary / PF-ESI / attendance / leave reports | Done | PT and TDS are per-employee amounts (no state slabs / tax computation); no PF/ESI challan file export; leave carry-forward is not automated |
+| Process flows page | Done | |
 | Tasks: create, multi-assign, priority, due, checklist, comments, attachments, history, notifications, reminders, overdue | Done | |
 | Approval workflows (multi-level, amount threshold) and history | Done | |
 | Notifications: in-app (SignalR realtime + polling), email, alerts (low stock, expiry, approvals, transfers, asset returns, tasks, subscription) | Done | SMS notifications are sent only via the test/adapter API, not automatically |
@@ -60,24 +72,25 @@ Last updated: 2026-12-01. This file is the hand-over record for continuing devel
 | Migration | Contents |
 |---|---|
 | `InitialCreate` | Complete schema (≈110 tables), indexes, unique filtered indexes, FKs, `xmin` concurrency |
+| `ErpExpansion` | 24 tables (licence seats, GST settings, e-invoice, e-way bill, subcontracting, work centres, routing, accounts, journals, finance settings, CRM, HRMS, payroll) and GST columns on documents / lines |
 
 Idempotent SQL: `database/migrations.sql`. New migrations: `scripts/migrate.sh add <Name>`.
 
 ## API endpoints
 
-REST API under `/api/v1` (see `docs/API_Documentation.md` / Swagger `/swagger`). Main groups: `setup`, `auth`, `public`, `root/*` (dashboard, organisations, plans, licences, payments, templates, modules, business types, users, audit, settings, backups, jobs), `me`, `dashboard`, `masters/{resource}` (17 resources incl. import/export), `products`, `stock`, `documents/{type}` (18 document types: CRUD, submit, post, cancel, actions, pending-lines, pdf), `payments`, `assets`, `production`, `tasks`, `approvals`, `notifications`, `employees`, `roles`, `settings`, `subscription`, `reports`, `tally`, `backups`, `audit-logs`, `files`; SignalR hub `/hubs/notifications`.
+REST API under `/api/v1` (see `docs/API_Documentation.md` / Swagger `/swagger`). Main groups: `setup`, `auth`, `public`, `root/*` (dashboard, organisations, plans, licences, payments, templates, modules, business types, users, audit, settings, backups, jobs), `me`, `dashboard`, `masters/{resource}` (17 resources incl. import/export), `products`, `stock`, `documents/{type}` (18 document types: CRUD, submit, post, cancel, actions, pending-lines, pdf), `payments`, `assets`, `production`, `tasks`, `approvals`, `notifications`, `employees`, `roles`, `settings`, `subscription`, `reports`, `tally`, `backups`, `audit-logs`, `files`, `licence-seats`, `gst`, `subcontracting`, `manufacturing` (routing, operations, MRP), `finance`, `crm`, `hr`; SignalR hub `/hubs/notifications`.
 
 ## Frontend screens
 
-Auth: setup, login (org-branded), forgot/reset password, verify email. Root: dashboard, organisations (list/create/detail with 8 tabs), plans, licences, payments, templates, module catalogue, business types, platform admins, audit, backups, settings, profile. Organisation: dashboard, products, categories, brands, units, warehouses, current stock, stock ledger, 18 document types (list/editor/view), reservations, batches/serials, barcode/QR, reorder, suppliers, customers, supplier & customer payments, quotation comparison, POS, asset categories/register/assignments/maintenance/depreciation/disposal/software licences, BOM, production & job orders, quality control, tasks, approvals, approval workflows, budgets, reports, report builder, Tally, employees, departments, designations, branches, roles & rights, settings, branding, email & SMS, subscription, audit logs, backups, profile & preferences. All screens are responsive (mobile card tables, slide-in navigation).
+Auth: setup, login (org-branded), forgot/reset password, verify email. Root: dashboard, organisations (list/create/detail with 8 tabs), plans, licences, payments, templates, module catalogue, business types, platform admins, audit, backups, settings, profile. Organisation: dashboard, products, categories, brands, units, warehouses, current stock, stock ledger, 18 document types (list/editor/view), reservations, batches/serials, barcode/QR, reorder, suppliers, customers, supplier & customer payments, quotation comparison, POS, asset categories/register/assignments/maintenance/depreciation/disposal/software licences, BOM, production & job orders, quality control, tasks, approvals, approval workflows, budgets, reports, report builder, Tally, employees, departments, designations, branches, roles & rights, settings, branding, email & SMS, subscription, audit logs, backups, profile & preferences, process flows, licence seats, GST dashboard / settings / invoice compliance panel, third-party work orders, work centres & routing, MRP, chart of accounts, vouchers, financial statements, bank reconciliation, finance settings, leads, opportunities pipeline, activities, HR setup, attendance, leaves, payroll, self-service. All screens are responsive (mobile card tables, slide-in navigation).
 
 ## Test results (this session)
 
 | Suite | Result |
 |---|---|
-| Backend xUnit (unit + integration on PostgreSQL) | 30 / 30 passed |
+| Backend xUnit (unit + integration on PostgreSQL) | 39 / 39 passed (incl. GST split, balanced journals, voucher lock, job work, routing / partial output / MRP, CRM conversion, leave + payroll, seat enforcement) |
 | Frontend Vitest | 9 / 9 passed |
-| Browser acceptance workflow (Playwright, spec §26 steps 1–24 on a fresh install started with `run.sh`, 78 screenshots) | 1 / 1 passed (2.7 min) |
+| Browser acceptance workflow (Playwright, spec §26 steps 1–24 + ERP flows on a fresh install started with `run.sh`, 100 screenshots) | 1 / 1 passed (3.4 min) |
 | Smoke: every root and organisation menu page rendered without console/API errors | 72 / 72 pages |
 
 ## Bugs found and fixed by the automated runs
@@ -86,6 +99,8 @@ Auth: setup, login (org-branded), forgot/reset password, verify email. Root: das
 * Child rows added through navigations were treated as *Modified* (client-side GUID keys) → keys marked never store-generated.
 * Asset category reference validated against product categories → validator now uses navigation types.
 * Select inputs with numeric values blocked form submission → schema normalises values.
+* Production orders and new BOMs could not be created (child rows validated against the unsaved parent) → validator accepts the parent being created.
+* Voucher numbers collided across voucher types → per-type prefixes.
 * Tally mappings tab crashed on camelCase keys; Swagger generation failed on the file-upload action → both fixed.
 
 ## Known issues / limitations
@@ -96,3 +111,6 @@ Auth: setup, login (org-branded), forgot/reset password, verify email. Root: das
 * `run.ps1` / `run.bat` were not executed on Windows in this session.
 * Hangfire was not used; scheduled operations use .NET hosted background services (documented equivalent).
 * UI text is English only.
+* GST e-invoice / e-way bill **GSP mode** was not exercised against a real GSP or the NIC sandbox (no credentials in this environment); manual mode is fully tested.
+* Payroll statutory logic covers common central rules (PF ceiling, ESI threshold); state professional-tax slabs and income-tax computation are not automated.
+* Finance uses periodic inventory: COGS is derived from stock values in reports rather than posted per invoice.

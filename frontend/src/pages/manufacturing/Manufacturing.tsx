@@ -7,6 +7,7 @@ import { DataTable } from '../../components/DataTable'
 import { EntitySelect, applyServerErrors } from '../../components/forms'
 import { Modal, PageHeader, StatusBadge, useConfirm } from '../../components/ui'
 import { fmtDate, fmtMoney, fmtNumber, humanize, today } from '../../utils/format'
+import { ProductionOperations } from '../erp/Manufacturing'
 
 export function BomPage() {
   const { can } = useAuth()
@@ -108,15 +109,17 @@ export function ProductionOrdersPage({ jobOrders = false }: { jobOrders?: boolea
           <div className="small mb-2">{view.order.product?.name} · planned {fmtNumber(view.order.plannedQuantity)} · produced {fmtNumber(view.order.producedQuantity)} · scrap {fmtNumber(view.order.scrapQuantity)} · material {fmtMoney(view.order.materialCost)} · total {fmtMoney(view.order.totalCost)} · unit {fmtMoney(view.order.unitCost)}{view.order.quotedPrice > 0 && ` · quoted ${fmtMoney(view.order.quotedPrice)} (margin ${fmtMoney(view.order.quotedPrice - view.order.totalCost)})`}</div>
           <table className="table table-sm small"><thead><tr><th>Material</th><th className="text-end">Required</th><th className="text-end">Issued</th><th className="text-end">Issued cost</th></tr></thead>
             <tbody>{view.order.materials.map((m: any) => <tr key={m.id}><td>{m.product?.name}</td><td className="text-end">{fmtNumber(m.requiredQuantity)}</td><td className="text-end">{fmtNumber(m.issuedQuantity)}</td><td className="text-end">{fmtMoney(m.issuedCost)}</td></tr>)}</tbody></table>
+          <ProductionOperations orderId={view.order.id} operations={view.operations} onChanged={() => open(view.order.id)} />
           {view.inspections.length > 0 && <div className="small">QC: {view.inspections.map((q: any) => `${q.result} (${fmtNumber(q.passedQuantity)} passed / ${fmtNumber(q.rejectedQuantity)} rejected)`).join('; ')}</div>}
           {view.transactions.length > 0 && <><h6 className="mt-3">Stock movements</h6><ul className="small">{view.transactions.map((t: any) => <li key={t.id}>{t.transactionType} {fmtNumber(t.quantity)} @ {fmtMoney(t.unitCost)}{t.isReversed && ' (reversed)'}</li>)}</ul></>}
         </>}
       </Modal>
-      <Modal show={!!complete} title="Finished goods receipt" onClose={() => setComplete(null)} footer={<><button className="btn btn-light" onClick={() => setComplete(null)}>Cancel</button><button className="btn btn-success" onClick={async () => { await act(`/production/orders/${view.order.id}/complete`, 'Production completed', complete); setComplete(null) }}>Complete</button></>}>
+      <Modal show={!!complete} title="Finished goods receipt" onClose={() => setComplete(null)} footer={<><button className="btn btn-light" onClick={() => setComplete(null)}>Cancel</button><button className="btn btn-success" onClick={async () => { await act(`/production/orders/${view.order.id}/complete`, complete.partial ? 'Partial output recorded' : 'Production completed', complete); setComplete(null) }}>Complete</button></>}>
         {complete && <div className="row g-2">
           {(['quantity', 'scrapQuantity', 'rejectedQuantity'] as const).map((k) => <div className="col-4" key={k}><label className="form-label small">{humanize(k)}</label><input type="number" className="form-control" value={complete[k]} onChange={(e) => setComplete({ ...complete, [k]: Number(e.target.value) })} /></div>)}
           <div className="col-6"><label className="form-label small">Batch no.</label><input className="form-control" value={complete.batchNo ?? ''} onChange={(e) => setComplete({ ...complete, batchNo: e.target.value })} /></div>
           <div className="col-6"><label className="form-label small">Inspector</label><input className="form-control" value={complete.inspector ?? ''} onChange={(e) => setComplete({ ...complete, inspector: e.target.value })} /></div>
+          <div className="col-12"><div className="form-check"><input id="partial" type="checkbox" className="form-check-input" checked={!!complete.partial} onChange={(e) => setComplete({ ...complete, partial: e.target.checked })} /><label htmlFor="partial" className="form-check-label small">Partial output – keep the order open for the remaining quantity</label></div></div>
           <div className="col-12"><label className="form-label small">Scrap reason / QC notes</label><input className="form-control" value={complete.qcNotes ?? ''} onChange={(e) => setComplete({ ...complete, qcNotes: e.target.value, scrapReason: e.target.value })} /></div>
         </div>}
       </Modal>

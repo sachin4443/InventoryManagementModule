@@ -29,6 +29,7 @@ Platform administrators cannot operate organisation business modules (products, 
 * The **Free** plan is permanent: lifetime, no charges, cannot be deleted. Edit its limits and modules as required.
 * Paid plans: Monthly, Quarterly, Half-yearly, Yearly, Custom (days) or Lifetime, with trial and grace days.
 * Licence keys are ECDSA-signed tokens bound to one organisation. They can be generated, copied, downloaded (`.lic`), revoked and reissued (only before activation). Each activation attempt (success or failure) is recorded.
+* **Named-user seats** – a plan (and optionally an individual licence key) can limit the number of users per licensed product: Inventory, Purchase, Sales, CRM, Manufacturing, Finance, HRMS, GST. Blank = all users. Seats travel inside the signed licence, so they cannot be altered by the organisation; activating a key with fewer seats releases the excess assignments.
 * Payments received can be recorded under Payments; MRR / ARR on the dashboard are computed from active paid subscriptions.
 
 ## Templates, modules and business types
@@ -55,6 +56,10 @@ Platform administrators cannot operate organisation business modules (products, 
 7. **Subscription** – view status and usage, activate or renew licences online or with a `.lic` file.
 8. **Audit logs** – every create/update/delete in the organisation with old/new values.
 9. **Backup & export** – JSON export of all organisation data.
+10. **Licence seats** – assign the seats of seat-limited products to named users (Administration › Licence Seats).
+11. **GST portal settings** – manual (JSON) or GSP mode, credentials (encrypted), e-way bill threshold. Set the organisation GSTIN / state first: place of supply and the CGST/SGST vs IGST split depend on it.
+12. **Finance settings** – automatic posting, default bank / cash accounts and the period lock date. Review the generated chart of accounts and add bank accounts and opening balances before go-live.
+13. **HR setup** – holidays, leave types and salary structures; link every employee to a login so they can use self-service.
 
 # Security model
 

@@ -1,6 +1,6 @@
 # Overview
 
-Base URL: `/api/v1`. **220 operations** in 25 controllers. Interactive documentation (OpenAPI 3 / Swagger UI) is served at `/swagger` by the running API.
+Base URL: `/api/v1`. **283 operations** in 32 controllers. Interactive documentation (OpenAPI 3 / Swagger UI) is served at `/swagger` by the running API.
 
 ## Conventions
 
@@ -67,6 +67,17 @@ Base URL: `/api/v1`. **220 operations** in 25 controllers. Interactive documenta
 | DELETE | `/api/v1/auth/sessions/{id}` |  |
 | POST | `/api/v1/auth/verify-email` |  |
 
+# Crm
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/v1/crm/activities/{entityType}/{entityId}` |  |
+| POST | `/api/v1/crm/leads/{id}/convert` |  |
+| POST | `/api/v1/crm/leads/{id}/status` |  |
+| POST | `/api/v1/crm/opportunities/{id}/quotation` |  |
+| POST | `/api/v1/crm/opportunities/{id}/stage` |  |
+| GET | `/api/v1/crm/pipeline` |  |
+
 # Dashboard
 
 | Method | Path | Description |
@@ -114,6 +125,79 @@ Base URL: `/api/v1`. **220 operations** in 25 controllers. Interactive documenta
 | GET | `/api/v1/files/public/{id}` | Non-sensitive images (logos, product images) for use in <img> tags. |
 | DELETE | `/api/v1/files/{id}` |  |
 | GET | `/api/v1/files/{id}` |  |
+
+# Finance
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/v1/finance/accounts` |  |
+| POST | `/api/v1/finance/bank/clear` |  |
+| GET | `/api/v1/finance/bank/{accountId}` |  |
+| POST | `/api/v1/finance/bank/{accountId}/statement` |  |
+| GET | `/api/v1/finance/settings` |  |
+| PUT | `/api/v1/finance/settings` |  |
+| GET | `/api/v1/finance/vouchers` |  |
+| POST | `/api/v1/finance/vouchers` |  |
+| GET | `/api/v1/finance/vouchers/{id}` |  |
+| POST | `/api/v1/finance/vouchers/{id}/reverse` |  |
+
+# Gst
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/v1/gst/dashboard` |  |
+| GET | `/api/v1/gst/settings` |  |
+| PUT | `/api/v1/gst/settings` |  |
+| POST | `/api/v1/gst/settings/test` |  |
+| GET | `/api/v1/gst/{type}/{id}` |  |
+| GET | `/api/v1/gst/{type}/{id}/einvoice-json` | Downloads the NIC e-invoice JSON (for manual upload on the IRP / offline tool). |
+| POST | `/api/v1/gst/{type}/{id}/ewaybill` |  |
+| POST | `/api/v1/gst/{type}/{id}/ewaybill-json` |  |
+| POST | `/api/v1/gst/{type}/{id}/ewaybill/cancel` |  |
+| POST | `/api/v1/gst/{type}/{id}/ewaybill/manual` |  |
+| POST | `/api/v1/gst/{type}/{id}/ewaybill/vehicle` |  |
+| POST | `/api/v1/gst/{type}/{id}/irn` |  |
+| POST | `/api/v1/gst/{type}/{id}/irn/cancel` |  |
+| POST | `/api/v1/gst/{type}/{id}/irn/manual` |  |
+
+# Hr
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/v1/hr/attendance` |  |
+| POST | `/api/v1/hr/attendance` |  |
+| GET | `/api/v1/hr/leaves` |  |
+| POST | `/api/v1/hr/leaves` |  |
+| GET | `/api/v1/hr/leaves/balance/{employeeId}` |  |
+| POST | `/api/v1/hr/leaves/{id}/cancel` |  |
+| POST | `/api/v1/hr/leaves/{id}/decide` |  |
+| GET | `/api/v1/hr/me` |  |
+| POST | `/api/v1/hr/me/check` |  |
+| GET | `/api/v1/hr/me/leaves` |  |
+| GET | `/api/v1/hr/payroll` |  |
+| POST | `/api/v1/hr/payroll` |  |
+| GET | `/api/v1/hr/payroll/{id}` |  |
+| POST | `/api/v1/hr/payroll/{id}/pay` |  |
+| POST | `/api/v1/hr/payroll/{id}/post` |  |
+| GET | `/api/v1/hr/payslips/{id}/pdf` |  |
+
+# LicenceSeats
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/v1/licence-seats` |  |
+| PUT | `/api/v1/licence-seats` |  |
+
+# ManufacturingPlanning
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/v1/manufacturing/boms/{bomId}/operations` |  |
+| PUT | `/api/v1/manufacturing/boms/{bomId}/operations` |  |
+| GET | `/api/v1/manufacturing/mrp` |  |
+| POST | `/api/v1/manufacturing/mrp/apply` |  |
+| POST | `/api/v1/manufacturing/operations/{id}/progress` |  |
+| GET | `/api/v1/manufacturing/work-centre-load` |  |
 
 # Masters
 
@@ -323,6 +407,20 @@ Base URL: `/api/v1`. **220 operations** in 25 controllers. Interactive documenta
 | POST | `/api/v1/stock/reservations` |  |
 | POST | `/api/v1/stock/reservations/{id}/release` |  |
 | GET | `/api/v1/stock/serials` |  |
+
+# Subcontracting
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/v1/subcontracting` |  |
+| POST | `/api/v1/subcontracting` |  |
+| GET | `/api/v1/subcontracting/challans/{movementId}/pdf` |  |
+| GET | `/api/v1/subcontracting/{id}` |  |
+| POST | `/api/v1/subcontracting/{id}/cancel` |  |
+| POST | `/api/v1/subcontracting/{id}/dispatch` |  |
+| POST | `/api/v1/subcontracting/{id}/invoice` |  |
+| POST | `/api/v1/subcontracting/{id}/receive` |  |
+| POST | `/api/v1/subcontracting/{id}/return` |  |
 
 # Subscription
 

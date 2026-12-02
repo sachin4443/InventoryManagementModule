@@ -221,7 +221,9 @@ public class ProductionService(IAppDbContext db, PermissionService permissions, 
         db.Set<BillOfMaterialItem>().RemoveRange(bom.Items);
         bom.Items = input.Items.Select(i => new BillOfMaterialItem { BillOfMaterialId = bom.Id, ProductId = i.ProductId, Quantity = i.Quantity, ScrapPercent = i.ScrapPercent }).ToList();
         await refs.ValidateAsync(bom, ct);
-        foreach (var i in bom.Items) await refs.ValidateAsync(i, ct);
+        // Items reference the (possibly unsaved) BOM itself, so only their products are validated here.
+        var itemProducts = bom.Items.Select(i => i.ProductId).Distinct().ToList();
+        if (await db.Set<Product>().CountAsync(p => itemProducts.Contains(p.Id), ct) != itemProducts.Count) throw AppException.Validation("items", "Selected raw material does not exist.");
         if (id is null) db.Set<BillOfMaterial>().Add(bom);
         await db.SaveChangesAsync(ct);
         return bom;
@@ -306,7 +308,7 @@ public class ProductionService(IAppDbContext db, PermissionService permissions, 
         else if (input.Materials is { Count: > 0 })
             order.Materials = input.Materials.Select(m => new ProductionMaterial { ProductId = m.ProductId, RequiredQuantity = m.Quantity }).ToList();
         else throw AppException.Validation("materials", "Select a BOM or add materials.");
-        foreach (var m in order.Materials) await refs.ValidateAsync(m, ct);
+        foreach (var m in order.Materials) await refs.ValidateAsync(m, nameof(ProductionMaterial.ProductionOrderId), ct);
         order.Number = await numbering.NextAsync(order.JobType == ProductionJobType.Production ? "production-orders" : "job-orders", ct: ct);
         order.Status = ProductionStatus.Planned;
         db.Set<ProductionOrder>().Add(order);

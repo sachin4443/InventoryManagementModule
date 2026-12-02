@@ -124,6 +124,11 @@ def build_db_doc(env):
         'Assets': ['AssetCategories', 'Assets', 'AssetAssignments', 'AssetTransfers', 'AssetMaintenances', 'AssetDepreciations', 'AssetDisposals'],
         'Manufacturing': ['BillOfMaterials', 'BillOfMaterialItems', 'ProductionOrders', 'ProductionMaterials', 'ProductionOutputs', 'QualityInspections', 'ProductionScraps'],
         'Operations, reports & integration': ['TaskItems', 'TaskAssignments', 'TaskComments', 'Attachments', 'Notifications', 'NotificationTemplates', 'ApprovalWorkflows', 'ApprovalSteps', 'ApprovalRequests', 'ApprovalHistories', 'ReportTemplates', 'ReportExportJobs', 'IntegrationSettings', 'TallyMappings', 'TallySyncLogs'],
+        'Licensing & GST compliance': ['UserLicenceSeats', 'GstComplianceSettings', 'EInvoiceRecords', 'EwayBills'],
+        'Subcontracting & routing': ['SubcontractOrders', 'SubcontractMaterials', 'SubcontractMovements', 'WorkCenters', 'BomOperations', 'ProductionOperations'],
+        'Finance': ['Accounts', 'JournalEntries', 'JournalLines', 'FinanceSettings'],
+        'CRM': ['Leads', 'Opportunities', 'CrmActivities'],
+        'HRMS & payroll': ['Holidays', 'LeaveTypes', 'LeaveApplications', 'AttendanceRecords', 'SalaryStructures', 'PayrollRuns', 'Payslips'],
     }
     grouped = {t for g in groups.values() for t in g}
     leftovers = [t for t in tables if t not in grouped]

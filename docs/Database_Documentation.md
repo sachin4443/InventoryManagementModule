@@ -1,12 +1,13 @@
 # Overview
 
-The platform uses a single PostgreSQL database with **111 tables**. Tenant-owned tables carry an `OrganisationId` foreign key to `Organisations`, enforced by EF Core global query filters **and** by service-level checks / the `SaveChanges` tenant guard. Primary keys are time-ordered UUID v7 values; quantities and money use `numeric(18,4)`; all timestamps are stored in UTC (`timestamp with time zone`) and displayed in the organisation time zone. Master data uses soft delete (`IsDeleted`); posted stock transactions are immutable (corrections are reversal rows). Optimistic concurrency uses PostgreSQL `xmin` on documents, stock balances and batches.
+The platform uses a single PostgreSQL database with **135 tables**. Tenant-owned tables carry an `OrganisationId` foreign key to `Organisations`, enforced by EF Core global query filters **and** by service-level checks / the `SaveChanges` tenant guard. Primary keys are time-ordered UUID v7 values; quantities and money use `numeric(18,4)`; all timestamps are stored in UTC (`timestamp with time zone`) and displayed in the organisation time zone. Master data uses soft delete (`IsDeleted`); posted stock transactions are immutable (corrections are reversal rows). Optimistic concurrency uses PostgreSQL `xmin` on documents, stock balances and batches.
 
 ## Applied migrations
 
 | Migration | EF Core version |
 |---|---|
 | 20261201065609_InitialCreate | 10.0.15 |
+| 20261202111019_ErpExpansion | 10.0.15 |
 
 ## Relationship diagram
 
@@ -287,6 +288,7 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CreatedBy | uuid | yes |
 | UpdatedAt | timestamp with time zone | yes |
 | UpdatedBy | uuid | yes |
+| ProductSeatsJson | text | no |
 
 **Indexes:** `IX_SubscriptionPlans_Code` (unique)
 
@@ -312,6 +314,7 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | UpdatedAt | timestamp with time zone | yes |
 | UpdatedBy | uuid | yes |
 | OrganisationId | uuid | no |
+| ProductSeatsJson | text | no |
 
 **Foreign keys:** `OrganisationId` → `Organisations` (restrict); `PlanId` → `SubscriptionPlans` (cascade)
 
@@ -345,6 +348,7 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CreatedBy | uuid | yes |
 | UpdatedAt | timestamp with time zone | yes |
 | UpdatedBy | uuid | yes |
+| ProductSeatsJson | text | no |
 
 **Foreign keys:** `OrganisationId` → `Organisations` (restrict); `PlanId` → `SubscriptionPlans` (cascade)
 
@@ -877,6 +881,7 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | IsActive | boolean | no |
 | IsDeleted | boolean | no |
 | DeletedAt | timestamp with time zone | yes |
+| CessRate | numeric(18,4) | no |
 
 **Foreign keys:** `BrandId` → `Brands` (restrict); `CategoryId` → `Categories` (restrict); `OrganisationId` → `Organisations` (restrict); `ParentProductId` → `Products` (restrict); `SubCategoryId` → `Categories` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1159,6 +1164,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | PostedBy | uuid | yes |
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `SupplierId` → `Suppliers` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1196,6 +1209,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `StockEntries` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1233,6 +1256,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | PostedBy | uuid | yes |
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1270,6 +1301,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `StockAdjustments` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1308,6 +1349,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | PostedBy | uuid | yes |
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `ToWarehouseId` → `Warehouses` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1345,6 +1394,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `StockTransfers` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1383,6 +1442,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | PostedBy | uuid | yes |
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1420,6 +1487,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `StockAudits` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1542,6 +1619,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
 | SupplierId | uuid | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `SupplierId` → `Suppliers` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1579,6 +1664,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `PurchaseRequisitions` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1618,6 +1713,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
 | SupplierId | uuid | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `SupplierId` → `Suppliers` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1655,6 +1758,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `PurchaseQuotations` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1694,6 +1807,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
 | SupplierId | uuid | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `SupplierId` → `Suppliers` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1731,6 +1852,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `PurchaseOrders` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1770,6 +1901,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
 | SupplierId | uuid | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `SupplierId` → `Suppliers` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1808,6 +1947,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `GoodsReceipts` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1847,6 +1996,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
 | SupplierId | uuid | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `SupplierId` → `Suppliers` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1884,6 +2041,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `PurchaseInvoices` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1921,6 +2088,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CancelledAt | timestamp with time zone | yes |
 | CancellationReason | text | yes |
 | SupplierId | uuid | yes |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `OrganisationId` → `Organisations` (restrict); `SupplierId` → `Suppliers` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -1958,6 +2133,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `PurchaseReturns` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -1982,10 +2167,11 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | UpdatedAt | timestamp with time zone | yes |
 | UpdatedBy | uuid | yes |
 | OrganisationId | uuid | no |
+| AccountId | uuid | yes |
 
-**Foreign keys:** `OrganisationId` → `Organisations` (restrict); `PurchaseInvoiceId` → `PurchaseInvoices` (restrict); `SupplierId` → `Suppliers` (restrict)
+**Foreign keys:** `AccountId` → `Accounts` (restrict); `OrganisationId` → `Organisations` (restrict); `PurchaseInvoiceId` → `PurchaseInvoices` (restrict); `SupplierId` → `Suppliers` (restrict)
 
-**Indexes:** `IX_SupplierPayments_OrganisationId`; `IX_SupplierPayments_OrganisationId_Number` (unique); `IX_SupplierPayments_PurchaseInvoiceId`; `IX_SupplierPayments_SupplierId`
+**Indexes:** `IX_SupplierPayments_AccountId`; `IX_SupplierPayments_OrganisationId`; `IX_SupplierPayments_OrganisationId_Number` (unique); `IX_SupplierPayments_PurchaseInvoiceId`; `IX_SupplierPayments_SupplierId`
 
 # Sales
 
@@ -2059,6 +2245,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CustomerId | uuid | yes |
 | Channel | integer | no |
 | PriceList | text | no |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `CustomerId` → `Customers` (restrict); `OrganisationId` → `Organisations` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -2096,6 +2290,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `SalesQuotations` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -2143,6 +2347,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CustomerId | uuid | yes |
 | Channel | integer | no |
 | PriceList | text | no |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `CustomerId` → `Customers` (restrict); `OrganisationId` → `Organisations` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -2180,6 +2392,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `SalesOrders` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -2223,6 +2445,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CustomerId | uuid | yes |
 | Channel | integer | no |
 | PriceList | text | no |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `CustomerId` → `Customers` (restrict); `OrganisationId` → `Organisations` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -2260,6 +2490,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `SalesInvoices` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -2301,6 +2541,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CustomerId | uuid | yes |
 | Channel | integer | no |
 | PriceList | text | no |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `CustomerId` → `Customers` (restrict); `OrganisationId` → `Organisations` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -2338,6 +2586,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `DeliveryChallans` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -2379,6 +2637,14 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | CustomerId | uuid | yes |
 | Channel | integer | no |
 | PriceList | text | no |
+| CessTotal | numeric(18,4) | no |
+| CgstTotal | numeric(18,4) | no |
+| IgstTotal | numeric(18,4) | no |
+| IsInterState | boolean | no |
+| PartyGstin | text | yes |
+| PlaceOfSupplyCode | text | yes |
+| SgstTotal | numeric(18,4) | no |
+| SupplierStateCode | text | yes |
 
 **Foreign keys:** `BranchId` → `Branches` (restrict); `CustomerId` → `Customers` (restrict); `OrganisationId` → `Organisations` (restrict); `WarehouseId` → `Warehouses` (restrict)
 
@@ -2416,6 +2682,16 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | SystemQuantity | numeric(18,4) | yes |
 | Direction | integer | no |
 | UnitCost | numeric(18,4) | no |
+| CessAmount | numeric(18,4) | no |
+| CessRate | numeric(18,4) | no |
+| CgstAmount | numeric(18,4) | no |
+| CgstRate | numeric(18,4) | no |
+| HsnCode | text | yes |
+| IgstAmount | numeric(18,4) | no |
+| IgstRate | numeric(18,4) | no |
+| SgstAmount | numeric(18,4) | no |
+| SgstRate | numeric(18,4) | no |
+| TaxableValue | numeric(18,4) | no |
 
 **Foreign keys:** `DocumentId` → `SalesReturns` (cascade); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `UnitId` → `Units` (restrict)
 
@@ -2440,10 +2716,11 @@ Key relationships between the main entities (arrows point to the referenced tabl
 | UpdatedAt | timestamp with time zone | yes |
 | UpdatedBy | uuid | yes |
 | OrganisationId | uuid | no |
+| AccountId | uuid | yes |
 
-**Foreign keys:** `CustomerId` → `Customers` (restrict); `OrganisationId` → `Organisations` (restrict); `SalesInvoiceId` → `SalesInvoices` (restrict)
+**Foreign keys:** `AccountId` → `Accounts` (restrict); `CustomerId` → `Customers` (restrict); `OrganisationId` → `Organisations` (restrict); `SalesInvoiceId` → `SalesInvoices` (restrict)
 
-**Indexes:** `IX_CustomerPayments_CustomerId`; `IX_CustomerPayments_OrganisationId`; `IX_CustomerPayments_OrganisationId_Number` (unique); `IX_CustomerPayments_SalesInvoiceId`
+**Indexes:** `IX_CustomerPayments_AccountId`; `IX_CustomerPayments_CustomerId`; `IX_CustomerPayments_OrganisationId`; `IX_CustomerPayments_OrganisationId_Number` (unique); `IX_CustomerPayments_SalesInvoiceId`
 
 # Assets
 
@@ -3138,3 +3415,661 @@ Key relationships between the main entities (arrows point to the referenced tabl
 **Foreign keys:** `OrganisationId` → `Organisations` (restrict)
 
 **Indexes:** `IX_TallySyncLogs_OrganisationId`; `IX_TallySyncLogs_OrganisationId_DocumentType_DocumentId`
+
+# Licensing & GST compliance
+
+## UserLicenceSeats
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| UserId | uuid | no |
+| ProductCode | text | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict); `UserId` → `Users` (cascade)
+
+**Indexes:** `IX_UserLicenceSeats_OrganisationId`; `IX_UserLicenceSeats_UserId_ProductCode` (unique)
+
+## GstComplianceSettings
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Mode | text | no |
+| GspBaseUrl | text | yes |
+| ClientId | text | yes |
+| ClientSecretEncrypted | text | yes |
+| ApiUsername | text | yes |
+| ApiPasswordEncrypted | text | yes |
+| EInvoiceEnabled | boolean | no |
+| EwayBillEnabled | boolean | no |
+| EwayBillThreshold | numeric(18,4) | no |
+| LastTestedAt | timestamp with time zone | yes |
+| LastTestMessage | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_GstComplianceSettings_OrganisationId` (unique)
+
+## EInvoiceRecords
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| DocumentType | text | no |
+| DocumentId | uuid | no |
+| DocumentNumber | text | no |
+| Status | text | no |
+| Irn | text | yes |
+| AckNo | text | yes |
+| AckDate | timestamp with time zone | yes |
+| SignedQrCode | text | yes |
+| SignedInvoice | text | yes |
+| RequestJson | text | yes |
+| ResponseJson | text | yes |
+| Error | text | yes |
+| CancelReason | text | yes |
+| CancelledAt | timestamp with time zone | yes |
+| Source | text | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_EInvoiceRecords_Irn`; `IX_EInvoiceRecords_OrganisationId`; `IX_EInvoiceRecords_OrganisationId_DocumentType_DocumentId`
+
+## EwayBills
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| DocumentType | text | no |
+| DocumentId | uuid | no |
+| DocumentNumber | text | no |
+| Status | text | no |
+| EwbNo | text | yes |
+| EwbDate | timestamp with time zone | yes |
+| ValidUpto | timestamp with time zone | yes |
+| SupplyType | text | no |
+| SubSupplyType | text | no |
+| DistanceKm | integer | no |
+| TransMode | text | no |
+| TransporterId | text | yes |
+| TransporterName | text | yes |
+| TransDocNo | text | yes |
+| TransDocDate | timestamp with time zone | yes |
+| VehicleNo | text | yes |
+| VehicleType | text | no |
+| TotalValue | numeric(18,4) | no |
+| RequestJson | text | yes |
+| ResponseJson | text | yes |
+| Error | text | yes |
+| CancelReason | text | yes |
+| CancelledAt | timestamp with time zone | yes |
+| Source | text | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_EwayBills_EwbNo`; `IX_EwayBills_OrganisationId`; `IX_EwayBills_OrganisationId_DocumentType_DocumentId`
+
+# Subcontracting & routing
+
+## SubcontractOrders
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Number | text | no |
+| OrderDate | timestamp with time zone | no |
+| SupplierId | uuid | no |
+| ProductId | uuid | no |
+| BillOfMaterialId | uuid | yes |
+| PlannedQuantity | numeric(18,4) | no |
+| ReceivedQuantity | numeric(18,4) | no |
+| ServiceRate | numeric(18,4) | no |
+| WarehouseId | uuid | no |
+| JobWorkerWarehouseId | uuid | no |
+| DueDate | timestamp with time zone | yes |
+| Status | text | no |
+| MaterialCost | numeric(18,4) | no |
+| ServiceCost | numeric(18,4) | no |
+| PurchaseInvoiceId | uuid | yes |
+| Notes | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `BillOfMaterialId` → `BillOfMaterials` (restrict); `JobWorkerWarehouseId` → `Warehouses` (restrict); `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `SupplierId` → `Suppliers` (restrict); `WarehouseId` → `Warehouses` (restrict)
+
+**Indexes:** `IX_SubcontractOrders_BillOfMaterialId`; `IX_SubcontractOrders_JobWorkerWarehouseId`; `IX_SubcontractOrders_OrganisationId`; `IX_SubcontractOrders_OrganisationId_Number` (unique); `IX_SubcontractOrders_ProductId`; `IX_SubcontractOrders_SupplierId`; `IX_SubcontractOrders_WarehouseId`
+
+## SubcontractMaterials
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| SubcontractOrderId | uuid | no |
+| ProductId | uuid | no |
+| QuantityPerUnit | numeric(18,4) | no |
+| RequiredQuantity | numeric(18,4) | no |
+| SentQuantity | numeric(18,4) | no |
+| ConsumedQuantity | numeric(18,4) | no |
+| ReturnedQuantity | numeric(18,4) | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict); `ProductId` → `Products` (restrict); `SubcontractOrderId` → `SubcontractOrders` (cascade)
+
+**Indexes:** `IX_SubcontractMaterials_OrganisationId`; `IX_SubcontractMaterials_ProductId`; `IX_SubcontractMaterials_SubcontractOrderId`
+
+## SubcontractMovements
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| SubcontractOrderId | uuid | no |
+| Number | text | no |
+| MovementType | text | no |
+| MovementDate | timestamp with time zone | no |
+| LinesJson | text | no |
+| Quantity | numeric(18,4) | no |
+| Value | numeric(18,4) | no |
+| VehicleNo | text | yes |
+| Remarks | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict); `SubcontractOrderId` → `SubcontractOrders` (cascade)
+
+**Indexes:** `IX_SubcontractMovements_OrganisationId`; `IX_SubcontractMovements_OrganisationId_Number` (unique); `IX_SubcontractMovements_SubcontractOrderId`
+
+## WorkCenters
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Code | text | no |
+| Name | text | no |
+| CostPerHour | numeric(18,4) | no |
+| CapacityHoursPerDay | numeric(18,4) | no |
+| Description | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+| IsActive | boolean | no |
+| IsDeleted | boolean | no |
+| DeletedAt | timestamp with time zone | yes |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_WorkCenters_OrganisationId`; `IX_WorkCenters_OrganisationId_Code` (unique)
+
+## BomOperations
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| BillOfMaterialId | uuid | no |
+| Sequence | integer | no |
+| Name | text | no |
+| WorkCenterId | uuid | yes |
+| SetupMinutes | numeric(18,4) | no |
+| RunMinutesPerUnit | numeric(18,4) | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `BillOfMaterialId` → `BillOfMaterials` (cascade); `OrganisationId` → `Organisations` (restrict); `WorkCenterId` → `WorkCenters` (set null)
+
+**Indexes:** `IX_BomOperations_BillOfMaterialId`; `IX_BomOperations_OrganisationId`; `IX_BomOperations_WorkCenterId`
+
+## ProductionOperations
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| ProductionOrderId | uuid | no |
+| Sequence | integer | no |
+| Name | text | no |
+| WorkCenterId | uuid | yes |
+| PlannedMinutes | numeric(18,4) | no |
+| ActualMinutes | numeric(18,4) | no |
+| CompletedQuantity | numeric(18,4) | no |
+| Status | text | no |
+| StartedAt | timestamp with time zone | yes |
+| CompletedAt | timestamp with time zone | yes |
+| Operator | text | yes |
+| Cost | numeric(18,4) | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict); `ProductionOrderId` → `ProductionOrders` (cascade); `WorkCenterId` → `WorkCenters` (set null)
+
+**Indexes:** `IX_ProductionOperations_OrganisationId`; `IX_ProductionOperations_ProductionOrderId`; `IX_ProductionOperations_WorkCenterId`
+
+# Finance
+
+## Accounts
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Code | text | no |
+| Name | text | no |
+| AccountType | text | no |
+| ParentId | uuid | yes |
+| IsGroup | boolean | no |
+| IsSystem | boolean | no |
+| SystemCode | text | yes |
+| OpeningBalance | numeric(18,4) | no |
+| IsBank | boolean | no |
+| IsCash | boolean | no |
+| BankName | text | yes |
+| BankAccountNo | text | yes |
+| Ifsc | text | yes |
+| Description | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+| IsActive | boolean | no |
+| IsDeleted | boolean | no |
+| DeletedAt | timestamp with time zone | yes |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict); `ParentId` → `Accounts` (restrict)
+
+**Indexes:** `IX_Accounts_OrganisationId`; `IX_Accounts_OrganisationId_Code` (unique); `IX_Accounts_OrganisationId_SystemCode`; `IX_Accounts_ParentId`
+
+## JournalEntries
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Number | text | no |
+| EntryDate | timestamp with time zone | no |
+| VoucherType | text | no |
+| Narration | text | yes |
+| SourceType | text | yes |
+| SourceId | uuid | yes |
+| SourceNumber | text | yes |
+| Status | text | no |
+| ReversalOfId | uuid | yes |
+| TotalDebit | numeric(18,4) | no |
+| TotalCredit | numeric(18,4) | no |
+| PostingKey | text | yes |
+| IsAutomatic | boolean | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_JournalEntries_OrganisationId`; `IX_JournalEntries_OrganisationId_EntryDate`; `IX_JournalEntries_OrganisationId_Number` (unique); `IX_JournalEntries_OrganisationId_PostingKey` (unique); `IX_JournalEntries_SourceType_SourceId`
+
+## JournalLines
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| JournalEntryId | uuid | no |
+| AccountId | uuid | no |
+| Debit | numeric(18,4) | no |
+| Credit | numeric(18,4) | no |
+| PartyType | text | yes |
+| PartyId | uuid | yes |
+| Narration | text | yes |
+| ClearedDate | timestamp with time zone | yes |
+| BankReference | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `AccountId` → `Accounts` (restrict); `JournalEntryId` → `JournalEntries` (cascade); `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_JournalLines_AccountId`; `IX_JournalLines_JournalEntryId`; `IX_JournalLines_OrganisationId`; `IX_JournalLines_OrganisationId_AccountId`; `IX_JournalLines_PartyType_PartyId`
+
+## FinanceSettings
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| LockDate | timestamp with time zone | yes |
+| AutoPostDocuments | boolean | no |
+| DefaultBankAccountId | uuid | yes |
+| DefaultCashAccountId | uuid | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_FinanceSettings_OrganisationId` (unique)
+
+# CRM
+
+## Leads
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Number | text | no |
+| Name | text | no |
+| CompanyName | text | yes |
+| Email | text | yes |
+| Mobile | text | yes |
+| Source | text | no |
+| Status | text | no |
+| OwnerUserId | uuid | yes |
+| ExpectedValue | numeric(18,4) | no |
+| Requirement | text | yes |
+| Address | text | yes |
+| City | text | yes |
+| State | text | yes |
+| NextFollowUpAt | timestamp with time zone | yes |
+| LostReason | text | yes |
+| ConvertedCustomerId | uuid | yes |
+| ConvertedOpportunityId | uuid | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+| IsActive | boolean | no |
+| IsDeleted | boolean | no |
+| DeletedAt | timestamp with time zone | yes |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_Leads_OrganisationId`; `IX_Leads_OrganisationId_Number` (unique); `IX_Leads_OrganisationId_Status`
+
+## Opportunities
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Number | text | no |
+| Name | text | no |
+| CustomerId | uuid | yes |
+| LeadId | uuid | yes |
+| Stage | text | no |
+| Probability | numeric(18,4) | no |
+| ExpectedValue | numeric(18,4) | no |
+| ExpectedCloseDate | timestamp with time zone | yes |
+| OwnerUserId | uuid | yes |
+| SalesQuotationId | uuid | yes |
+| SalesOrderId | uuid | yes |
+| LostReason | text | yes |
+| ClosedAt | timestamp with time zone | yes |
+| Notes | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+| IsActive | boolean | no |
+| IsDeleted | boolean | no |
+| DeletedAt | timestamp with time zone | yes |
+
+**Foreign keys:** `CustomerId` → `Customers` (restrict); `LeadId` → `Leads` (restrict); `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_Opportunities_CustomerId`; `IX_Opportunities_LeadId`; `IX_Opportunities_OrganisationId`; `IX_Opportunities_OrganisationId_Number` (unique)
+
+## CrmActivities
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| EntityType | text | no |
+| EntityId | uuid | no |
+| ActivityType | text | no |
+| Subject | text | no |
+| Notes | text | yes |
+| ActivityDate | timestamp with time zone | no |
+| Outcome | text | yes |
+| NextFollowUpAt | timestamp with time zone | yes |
+| OwnerUserId | uuid | yes |
+| IsDone | boolean | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+| IsActive | boolean | no |
+| IsDeleted | boolean | no |
+| DeletedAt | timestamp with time zone | yes |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_CrmActivities_EntityType_EntityId`; `IX_CrmActivities_OrganisationId`
+
+# HRMS & payroll
+
+## LeaveTypes
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Code | text | no |
+| Name | text | no |
+| AnnualQuota | numeric(18,4) | no |
+| IsPaid | boolean | no |
+| CarryForward | boolean | no |
+| MaxCarryForward | numeric(18,4) | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+| IsActive | boolean | no |
+| IsDeleted | boolean | no |
+| DeletedAt | timestamp with time zone | yes |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_LeaveTypes_OrganisationId`; `IX_LeaveTypes_OrganisationId_Code` (unique)
+
+## LeaveApplications
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Number | text | no |
+| EmployeeId | uuid | no |
+| LeaveTypeId | uuid | no |
+| FromDate | timestamp with time zone | no |
+| ToDate | timestamp with time zone | no |
+| HalfDay | boolean | no |
+| Days | numeric(18,4) | no |
+| Reason | text | yes |
+| Status | text | no |
+| DecidedBy | uuid | yes |
+| DecidedAt | timestamp with time zone | yes |
+| DecisionComment | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `EmployeeId` → `EmployeeProfiles` (restrict); `LeaveTypeId` → `LeaveTypes` (restrict); `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_LeaveApplications_EmployeeId`; `IX_LeaveApplications_LeaveTypeId`; `IX_LeaveApplications_OrganisationId`; `IX_LeaveApplications_OrganisationId_Number` (unique)
+
+## AttendanceRecords
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| EmployeeId | uuid | no |
+| AttendanceDate | timestamp with time zone | no |
+| Status | text | no |
+| CheckIn | timestamp with time zone | yes |
+| CheckOut | timestamp with time zone | yes |
+| WorkHours | numeric(18,4) | no |
+| IsPaidLeave | boolean | no |
+| Remarks | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `EmployeeId` → `EmployeeProfiles` (cascade); `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_AttendanceRecords_EmployeeId_AttendanceDate` (unique); `IX_AttendanceRecords_OrganisationId`
+
+## SalaryStructures
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| EmployeeId | uuid | no |
+| EffectiveFrom | timestamp with time zone | no |
+| Basic | numeric(18,4) | no |
+| Hra | numeric(18,4) | no |
+| SpecialAllowance | numeric(18,4) | no |
+| OtherAllowance | numeric(18,4) | no |
+| PfApplicable | boolean | no |
+| EsiApplicable | boolean | no |
+| ProfessionalTax | numeric(18,4) | no |
+| TdsMonthly | numeric(18,4) | no |
+| OtherDeduction | numeric(18,4) | no |
+| BankAccountNo | text | yes |
+| Ifsc | text | yes |
+| Pan | text | yes |
+| Uan | text | yes |
+| EsiNumber | text | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+| IsActive | boolean | no |
+| IsDeleted | boolean | no |
+| DeletedAt | timestamp with time zone | yes |
+
+**Foreign keys:** `EmployeeId` → `EmployeeProfiles` (restrict); `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_SalaryStructures_EmployeeId`; `IX_SalaryStructures_OrganisationId`
+
+## PayrollRuns
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| Year | integer | no |
+| Month | integer | no |
+| Status | text | no |
+| TotalGross | numeric(18,4) | no |
+| TotalDeductions | numeric(18,4) | no |
+| TotalNet | numeric(18,4) | no |
+| TotalEmployerContribution | numeric(18,4) | no |
+| JournalEntryId | uuid | yes |
+| PaymentJournalId | uuid | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_PayrollRuns_OrganisationId`; `IX_PayrollRuns_OrganisationId_Year_Month` (unique)
+
+## Payslips
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| PayrollRunId | uuid | no |
+| EmployeeId | uuid | no |
+| MonthDays | numeric(18,4) | no |
+| PaidDays | numeric(18,4) | no |
+| LopDays | numeric(18,4) | no |
+| Basic | numeric(18,4) | no |
+| Hra | numeric(18,4) | no |
+| SpecialAllowance | numeric(18,4) | no |
+| OtherAllowance | numeric(18,4) | no |
+| Gross | numeric(18,4) | no |
+| PfEmployee | numeric(18,4) | no |
+| PfEmployer | numeric(18,4) | no |
+| EsiEmployee | numeric(18,4) | no |
+| EsiEmployer | numeric(18,4) | no |
+| ProfessionalTax | numeric(18,4) | no |
+| Tds | numeric(18,4) | no |
+| OtherDeduction | numeric(18,4) | no |
+| TotalDeductions | numeric(18,4) | no |
+| NetPay | numeric(18,4) | no |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+
+**Foreign keys:** `EmployeeId` → `EmployeeProfiles` (restrict); `OrganisationId` → `Organisations` (restrict); `PayrollRunId` → `PayrollRuns` (cascade)
+
+**Indexes:** `IX_Payslips_EmployeeId`; `IX_Payslips_OrganisationId`; `IX_Payslips_PayrollRunId`
+
+# Other
+
+## Holidaies
+
+| Column | Type | Null |
+|---|---|---|
+| Id | uuid | no |
+| HolidayDate | timestamp with time zone | no |
+| Name | text | no |
+| IsOptional | boolean | no |
+| BranchId | uuid | yes |
+| CreatedAt | timestamp with time zone | no |
+| CreatedBy | uuid | yes |
+| UpdatedAt | timestamp with time zone | yes |
+| UpdatedBy | uuid | yes |
+| OrganisationId | uuid | no |
+| IsActive | boolean | no |
+| IsDeleted | boolean | no |
+| DeletedAt | timestamp with time zone | yes |
+
+**Foreign keys:** `OrganisationId` → `Organisations` (restrict)
+
+**Indexes:** `IX_Holidaies_OrganisationId`; `IX_Holidaies_OrganisationId_HolidayDate`

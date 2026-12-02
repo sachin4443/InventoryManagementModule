@@ -16,6 +16,9 @@ const ICONS: Record<string, L.LucideIcon> = {
   Network: L.Network, Factory: L.Factory, Printer: L.Printer, BadgeCheck: L.BadgeCheck, ListTodo: L.ListTodo, Stamp: L.Stamp,
   GitBranch: L.GitBranch, PiggyBank: L.PiggyBank, BarChart3: L.BarChart3, Blocks: L.Blocks, Link: L.Link, IdCard: L.IdCard,
   Award: L.Award, GitFork: L.GitFork, Palette: L.Palette, Mail: L.Mail,
+  Workflow: L.Workflow, UserPlus: L.UserPlus, Target: L.Target, PhoneCall: L.PhoneCall, FileCheck: L.FileCheck, Settings2: L.Settings2,
+  Handshake: L.Handshake, Cog: L.Cog, Calculator: L.Calculator, ListTree: L.ListTree, NotebookPen: L.NotebookPen, Scale: L.Scale,
+  Landmark: L.Landmark, CalendarDays: L.CalendarDays, CalendarCheck: L.CalendarCheck, Plane: L.Plane, IndianRupee: L.IndianRupee, UserRound: L.UserRound,
 }
 
 export function Icon({ name, size = 18, className }: { name: string; size?: number; className?: string }) {

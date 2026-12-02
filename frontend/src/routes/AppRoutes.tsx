@@ -16,6 +16,12 @@ import { DocumentEditorPage, DocumentListPage, DocumentViewPage, PaymentsPage, Q
 import { BarcodePage, PosPage } from '../pages/sales/SalesPages'
 import { BomPage, ProductionOrdersPage } from '../pages/manufacturing/Manufacturing'
 import { ReportBuilderPage, ReportsPage, TallyPage } from '../pages/reports/Reports'
+import { BankReconciliationPage, ChartOfAccountsPage, FinanceSettingsPage, FinancialStatementsPage, VouchersPage } from '../pages/erp/Finance'
+import { GstDashboardPage, GstSettingsPage } from '../pages/erp/Gst'
+import { MrpPage, SubcontractingPage, WorkCentresPage } from '../pages/erp/Manufacturing'
+import { ActivitiesPage, LeadsPage, OpportunitiesPage } from '../pages/erp/Crm'
+import { AttendancePage, HrSetupPage, LeavesPage, PayrollPage, SelfServicePage } from '../pages/erp/Hr'
+import { LicenceSeatsPage, ProcessFlowsPage } from '../pages/erp/Admin'
 
 function RequireAuth({ platform, children }: { platform: boolean; children: ReactNode }) {
   const { user, loading, isPlatform } = useAuth()
@@ -113,6 +119,26 @@ export default function AppRoutes() {
         <Route path="subscription" element={<SubscriptionPage />} />
         <Route path="audit-logs" element={<Guard module="audit-logs"><AuditPage endpoint="/audit-logs" title="Audit logs" /></Guard>} />
         <Route path="backups" element={<Guard module="backups"><BackupsPage platform={false} /></Guard>} />
+        <Route path="flows" element={<ProcessFlowsPage />} />
+        <Route path="licence-seats" element={<Guard module="licence-seats"><LicenceSeatsPage /></Guard>} />
+        <Route path="gst" element={<Guard module="gst-compliance"><GstDashboardPage /></Guard>} />
+        <Route path="gst-settings" element={<Guard module="gst-settings"><GstSettingsPage /></Guard>} />
+        <Route path="subcontracting" element={<Guard module="subcontract-orders"><SubcontractingPage /></Guard>} />
+        <Route path="work-centres" element={<Guard module="work-centres"><WorkCentresPage /></Guard>} />
+        <Route path="mrp" element={<Guard module="mrp"><MrpPage /></Guard>} />
+        <Route path="finance/accounts" element={<Guard module="chart-of-accounts"><ChartOfAccountsPage /></Guard>} />
+        <Route path="finance/vouchers" element={<Guard module="vouchers"><VouchersPage /></Guard>} />
+        <Route path="finance/reports" element={<Guard module="finance-reports"><FinancialStatementsPage /></Guard>} />
+        <Route path="finance/bank-reconciliation" element={<Guard module="bank-reconciliation"><BankReconciliationPage /></Guard>} />
+        <Route path="finance/settings" element={<Guard module="finance-settings"><FinanceSettingsPage /></Guard>} />
+        <Route path="crm/leads" element={<Guard module="crm-leads"><LeadsPage /></Guard>} />
+        <Route path="crm/opportunities" element={<Guard module="crm-opportunities"><OpportunitiesPage /></Guard>} />
+        <Route path="crm/activities" element={<Guard module="crm-activities"><ActivitiesPage /></Guard>} />
+        <Route path="hr/setup" element={<Guard module="hr-setup"><HrSetupPage /></Guard>} />
+        <Route path="hr/attendance" element={<Guard module="attendance"><AttendancePage /></Guard>} />
+        <Route path="hr/leaves" element={<Guard module="leave-applications"><LeavesPage /></Guard>} />
+        <Route path="hr/payroll" element={<Guard module="payroll"><PayrollPage /></Guard>} />
+        <Route path="hr/me" element={<Guard module="hr-self-service"><SelfServicePage /></Guard>} />
       </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>

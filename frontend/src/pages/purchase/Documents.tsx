@@ -8,6 +8,7 @@ import { DataTable } from '../../components/DataTable'
 import { EntitySelect, applyServerErrors } from '../../components/forms'
 import { ErrorState, KeyValue, PageHeader, Skeleton, StatusBadge, useConfirm } from '../../components/ui'
 import { fmtDate, fmtDateTime, fmtMoney, fmtNumber, humanize, toInputDate, today } from '../../utils/format'
+import { GstPanel, gstApplicable } from '../erp/Gst'
 
 export interface Caps { key: string; title: string; moduleCode: string; party: string; hasWarehouse: boolean; hasToWarehouse: boolean; affectsStock: boolean; postLabel: string; sources: string[]; approvable: boolean; pricing: boolean }
 
@@ -319,6 +320,7 @@ export function DocumentViewPage() {
           ...(d.varianceValue !== undefined ? [['Variance value', fmtMoney(d.varianceValue)]] as [string, any][] : []),
         ]} />
       </div></div>
+      {gstApplicable(type) && ['Posted', 'Completed', 'PartiallyProcessed'].includes(d.status) && <GstPanel type={type} id={id} doc={d} />}
       <div className="card mb-3"><div className="table-responsive"><table className="table table-sm mb-0 table-cards">
         <thead><tr><th>#</th><th>Product</th>{type === 'stock-audits' && <th className="text-end">System</th>}<th className="text-end">{type === 'stock-audits' ? 'Counted' : 'Qty'}</th><th className="text-end">Processed</th>{caps.pricing && <><th className="text-end">Rate</th><th className="text-end">Disc</th><th className="text-end">GST</th></>}<th>Batch / Serial</th><th className="text-end">Amount</th></tr></thead>
         <tbody>{d.items.map((l: any) => <tr key={l.id}>
@@ -328,7 +330,7 @@ export function DocumentViewPage() {
           {caps.pricing && <><td data-label="Rate" className="text-end">{fmtMoney(l.rate)}</td><td data-label="Disc" className="text-end">{fmtMoney(l.discountAmount)}</td><td data-label="GST" className="text-end">{fmtMoney(l.taxAmount)} <span className="small text-secondary">({l.taxPercent}%)</span></td></>}
           <td data-label="Batch" className="small">{[l.batchNo, l.expiryDate && `exp ${fmtDate(l.expiryDate)}`, l.serialNumbers].filter(Boolean).join(' · ')}</td>
           <td data-label="Amount" className="text-end">{fmtMoney(l.amount)}</td></tr>)}</tbody>
-        {caps.pricing && <tfoot><tr><td colSpan={9} className="text-end small">Sub total {fmtMoney(d.subTotal)} · Discount {fmtMoney(d.discountTotal)} · GST {fmtMoney(d.taxTotal)} {d.otherCharges ? `· Other ${fmtMoney(d.otherCharges)}` : ''} · <b className="fs-6">Total {fmtMoney(d.grandTotal)}</b></td></tr></tfoot>}
+        {caps.pricing && <tfoot><tr><td colSpan={9} className="text-end small">Sub total {fmtMoney(d.subTotal)} · Discount {fmtMoney(d.discountTotal)} · GST {fmtMoney(d.taxTotal)}{(d.igstTotal || d.cgstTotal) ? <span className="text-secondary"> ({d.isInterState ? `IGST ${fmtMoney(d.igstTotal)}` : `CGST ${fmtMoney(d.cgstTotal)} + SGST ${fmtMoney(d.sgstTotal)}`}{d.cessTotal ? ` + cess ${fmtMoney(d.cessTotal)}` : ''})</span> : null} {d.otherCharges ? `· Other ${fmtMoney(d.otherCharges)}` : ''} · <b className="fs-6">Total {fmtMoney(d.grandTotal)}</b></td></tr></tfoot>}
       </table></div></div>
       <div className="row g-3">
         {data.stockTransactions.length > 0 && <div className="col-lg-7"><div className="card h-100"><div className="card-header bg-transparent fw-semibold">Stock ledger entries</div>
@@ -391,6 +393,7 @@ export function PaymentsPage({ kind }: { kind: 'supplier' | 'customer' }) {
           {form.partyId && <div><label className="form-label">Against invoice (optional)</label><EntitySelect key={form.partyId} resource={`/documents/${kind === 'supplier' ? 'purchase-invoices' : 'sales-invoices'}`} params={{ [kind === 'supplier' ? 'supplierId' : 'customerId']: form.partyId, status: 'Posted' }} getLabel={(r) => `${r.number} · balance ${fmtMoney(r.extra?.balance)}`} value={form.invoiceId} onChange={(v, row) => setForm({ ...form, invoiceId: v, amount: row?.extra?.balance ?? form.amount })} /></div>}
           <div className="row g-2"><div className="col"><label className="form-label">Amount</label><input type="number" className="form-control" value={form.amount ?? ''} onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })} /></div><div className="col"><label className="form-label">Date</label><input type="date" className="form-control" value={form.paymentDate} onChange={(e) => setForm({ ...form, paymentDate: e.target.value })} /></div></div>
           <div className="row g-2"><div className="col"><label className="form-label">Mode</label><select className="form-select" value={form.mode} onChange={(e) => setForm({ ...form, mode: e.target.value })}>{['Cash', 'BankTransfer', 'UPI', 'Cheque', 'Card'].map((m) => <option key={m}>{m}</option>)}</select></div><div className="col"><label className="form-label">Reference</label><input className="form-control" value={form.reference ?? ''} onChange={(e) => setForm({ ...form, reference: e.target.value })} /></div></div>
+          {can('chart-of-accounts') && <div><label className="form-label">Bank / cash account <span className="small text-secondary">(blank = default for the mode)</span></label><EntitySelect resource="accounts" params={form.mode === 'Cash' ? { isCash: true } : { isBank: true }} value={form.accountId} onChange={(v) => setForm({ ...form, accountId: v })} /></div>}
         </div>
         <div className="modal-footer"><button className="btn btn-light" onClick={() => setForm(null)}>Cancel</button><button className="btn btn-primary" onClick={async () => { try { await api.post(`/payments/${kind}`, { ...form, paymentDate: new Date(form.paymentDate).toISOString() }); toast.success('Payment recorded'); setForm(null); setKey((k) => k + 1) } catch (e) { applyServerErrors(e) } }}>Save</button></div>
       </div></div></div>}

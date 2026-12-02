@@ -9,14 +9,27 @@ import { ModulePicker } from './Organisations'
 
 const BILLING = ['Free', 'Monthly', 'Quarterly', 'HalfYearly', 'Yearly', 'Custom', 'Lifetime']
 
+const SEAT_PRODUCTS: Record<string, string> = { INVENTORY: 'Inventory & assets', PURCHASE: 'Purchase', SALES: 'Sales & POS', CRM: 'CRM', MANUFACTURING: 'Manufacturing', FINANCE: 'Finance & accounts', HRMS: 'HR & payroll', GST: 'GST e-invoice / e-way bill' }
+
+/** Named-user seats per licensed product (blank = every user of the organisation). */
+function SeatEditor({ seats, onChange }: { seats: Record<string, number>; onChange: (s: Record<string, number>) => void }) {
+  return (
+    <div className="row g-2">{Object.entries(SEAT_PRODUCTS).map(([code, name]) => <div key={code} className="col-6 col-md-3">
+      <label className="form-label small">{name}</label>
+      <input type="number" min={0} className="form-control form-control-sm" placeholder="All users" value={seats[code] ?? ''} onChange={(e) => { const n = { ...seats }; if (e.target.value === '') delete n[code]; else n[code] = Number(e.target.value); onChange(n) }} />
+    </div>)}</div>
+  )
+}
+
 export function PlansPage() {
   const [edit, setEdit] = useState<any>(null)
   const [modules, setModules] = useState<any[]>([])
   const [selected, setSelected] = useState<string[]>([])
+  const [seats, setSeats] = useState<Record<string, number>>({})
   const [key, setKey] = useState(0)
   const confirm = useConfirm()
   useEffect(() => { api.get<any[]>('/root/modules').then(setModules) }, [])
-  const open = (p: any) => { setEdit(p); setSelected(p?.enabledModulesJson ? JSON.parse(p.enabledModulesJson) : []) }
+  const open = (p: any) => { setEdit(p); setSelected(p?.enabledModulesJson ? JSON.parse(p.enabledModulesJson) : []); setSeats(p?.productSeatsJson ? JSON.parse(p.productSeatsJson) : {}) }
   const fields: FieldDef[] = [
     { name: 'name', label: 'Plan name', required: true }, { name: 'code', label: 'Plan code', required: true },
     { name: 'description', label: 'Description', type: 'textarea', col: 12 },
@@ -37,6 +50,7 @@ export function PlansPage() {
         { key: 'price', label: 'Price', render: (r) => r.isFree ? 'Free' : `${fmtMoney(r.price, r.currency)} / ${r.billingType}` },
         { key: 'limits', label: 'Limits', render: (r) => <span className="small">{r.maxUsers} users · {r.maxWarehouses} WH · {r.maxProducts} products</span> },
         { key: 'modules', label: 'Modules', render: (r) => { const m = JSON.parse(r.enabledModulesJson || '[]'); return m.length ? `${m.length} modules` : 'All configured' } },
+        { key: 'seats', label: 'Seats', hideOnMobile: true, render: (r) => { const st = JSON.parse(r.productSeatsJson || '{}'); const e = Object.entries(st); return e.length ? <span className="small">{e.map(([k, v]) => `${k} ${v}`).join(' · ')}</span> : <span className="small text-secondary">All users</span> } },
         { key: 'isActive', label: 'Status', render: (r) => <StatusBadge status={r.isActive ? 'Active' : 'Inactive'} /> },
       ]} actions={(r, reload) => <>
         <button className="btn btn-sm btn-outline-primary" onClick={() => open(r)}>Edit</button>
@@ -44,10 +58,12 @@ export function PlansPage() {
       </>} />
       <Modal show={!!edit} title={edit?.id ? `Edit ${edit.name}` : 'New plan'} onClose={() => setEdit(null)} size="xl">
         {edit && <DynamicForm fields={fields} initial={edit} onCancel={() => setEdit(null)} onSubmit={async (v) => {
-          const body = { ...v, enabledModules: selected }
+          const body = { ...v, enabledModules: selected, productSeats: seats }
           if (edit.id) await api.put(`/root/plans/${edit.id}`, body); else await api.post('/root/plans', body)
           toast.success('Plan saved'); setEdit(null); setKey((k) => k + 1)
         }} extra={<>
+          <h6 className="mt-4">Named-user licence seats <span className="small text-secondary">(how many users may use each product; blank = all users)</span></h6>
+          <SeatEditor seats={seats} onChange={setSeats} />
           <h6 className="mt-4">Enabled modules <span className="small text-secondary">(leave empty to allow every module configured for the organisation)</span></h6>
           <ModulePicker modules={modules} selected={selected} onChange={setSelected} />
         </>} />}
@@ -81,7 +97,7 @@ export function LicencesPage() {
         {r.status === 'Generated' && <button className="btn btn-sm btn-outline-warning" onClick={async () => { const k = await api.post<any>(`/root/licences/${r.id}/reissue`); toast.success(`Reissued as ${k.licenceNumber}`); reload() }}>Reissue</button>}
       </>} />
       <Modal show={gen} title="Generate activation key" onClose={() => setGen(false)} size="lg" footer={<><button className="btn btn-light" onClick={() => setGen(false)}>Cancel</button>
-        <button className="btn btn-primary" onClick={async () => { try { const k = await api.post<any>('/root/licences', { ...form, startDate: form.startDate ? new Date(form.startDate).toISOString() : null, expiryDate: form.expiryDate ? new Date(form.expiryDate).toISOString() : null, allowedUsers: form.allowedUsers || null, allowedBranches: form.allowedBranches || null, allowedWarehouses: form.allowedWarehouses || null }); setGen(false); setKey((x) => x + 1); showKey(k.id) } catch (e) { applyServerErrors(e) } }}>Generate</button></>}>
+        <button className="btn btn-primary" onClick={async () => { try { const k = await api.post<any>('/root/licences', { ...form, seats: form.seats && Object.keys(form.seats).length ? form.seats : null, startDate: form.startDate ? new Date(form.startDate).toISOString() : null, expiryDate: form.expiryDate ? new Date(form.expiryDate).toISOString() : null, allowedUsers: form.allowedUsers || null, allowedBranches: form.allowedBranches || null, allowedWarehouses: form.allowedWarehouses || null }); setGen(false); setKey((x) => x + 1); showKey(k.id) } catch (e) { applyServerErrors(e) } }}>Generate</button></>}>
         <div className="row g-3">
           <div className="col-md-6"><label className="form-label">Organisation *</label><EntitySelect resource="/root/organisations" value={form.organisationId} onChange={(v) => setForm({ ...form, organisationId: v })} /></div>
           <div className="col-md-6"><label className="form-label">Plan *</label><select className="form-select" value={form.planId ?? ''} onChange={(e) => setForm({ ...form, planId: e.target.value })}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
@@ -89,6 +105,7 @@ export function LicencesPage() {
           <div className="col-md-6"><label className="form-label">Expiry date (blank = by plan)</label><input type="date" className="form-control" value={form.expiryDate ?? ''} onChange={(e) => setForm({ ...form, expiryDate: e.target.value })} /></div>
           {(['allowedUsers', 'allowedBranches', 'allowedWarehouses'] as const).map((k) => <div className="col-md-4" key={k}><label className="form-label">{k.replace('allowed', 'Allowed ')}</label><input type="number" min={1} className="form-control" placeholder="Plan default" value={form[k] ?? ''} onChange={(e) => setForm({ ...form, [k]: Number(e.target.value) })} /></div>)}
           <div className="col-12"><label className="form-label">Notes</label><input className="form-control" value={form.notes ?? ''} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+          <div className="col-12"><h6 className="mb-1">Named-user seats <span className="small text-secondary">(blank = plan default)</span></h6><SeatEditor seats={form.seats ?? {}} onChange={(st) => setForm({ ...form, seats: st })} /></div>
         </div>
       </Modal>
       <Modal show={!!view} title={`Licence ${view?.licenceNumber}`} onClose={() => setView(null)} size="lg">

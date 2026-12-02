@@ -63,9 +63,12 @@ public class ReferenceValidator(IAppDbContext db)
         ["GoodsReceiptId"] = typeof(GoodsReceipt), ["PurchaseInvoiceId"] = typeof(PurchaseInvoice), ["SalesInvoiceId"] = typeof(SalesInvoice),
     };
 
-    public async Task ValidateAsync(object entity, CancellationToken ct = default)
+    public Task ValidateAsync(object entity, CancellationToken ct = default) => ValidateAsync(entity, null, ct);
+
+    /// <summary>Validates a child row whose parent (<paramref name="parentForeignKey"/>) is being created in the same unit of work.</summary>
+    public async Task ValidateAsync(object entity, string? parentForeignKey, CancellationToken ct = default)
     {
-        foreach (var prop in entity.GetType().GetProperties().Where(p => p.PropertyType == typeof(Guid) || p.PropertyType == typeof(Guid?)))
+        foreach (var prop in entity.GetType().GetProperties().Where(p => (p.PropertyType == typeof(Guid) || p.PropertyType == typeof(Guid?)) && p.Name != parentForeignKey))
         {
             // Prefer the declared navigation type (e.g. Asset.Category → AssetCategory), then the name map.
             var nav = entity.GetType().GetProperty(prop.Name[..^2]);
