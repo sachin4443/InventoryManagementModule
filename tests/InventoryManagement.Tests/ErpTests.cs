@@ -203,6 +203,34 @@ public class ErpFlowTests(ApiFactory f)
     }
 
     [Fact]
+    public async Task Profile_can_be_updated_with_photo_and_email_change_requires_password()
+    {
+        var (token, _, code) = await f.CreateOrganisationAsync();
+        var c = f.Client(token);
+        var before = await Api.Get(c, "/api/v1/me/profile");
+        Assert.True(before!["isOrganisationOwner"]!.GetValue<bool>());
+        await Api.Put(c, "/api/v1/me/profile", new { fullName = "Renamed Admin", email = before["email"]!.GetValue<string>(), mobile = "+91 98200 11111", profileImageUrl = "/api/v1/files/public/" + Guid.NewGuid(), removePhoto = false });
+        var after = await Api.Get(c, "/api/v1/me/profile");
+        Assert.Equal("Renamed Admin", after!["fullName"]!.GetValue<string>());
+        Assert.Equal("+91 98200 11111", after["mobile"]!.GetValue<string>());
+        Assert.NotNull(after["profileImageUrl"]!.GetValue<string>());
+        Assert.Equal("Renamed Admin", after["employee"]!["id"] is null ? null : (await Api.Get(c, $"/api/v1/employees/{after["employee"]!["id"]!.GetValue<string>()}"))!["fullName"]!.GetValue<string>());
+
+        // External image URLs are rejected; photo can be removed
+        Assert.Equal(422, (await Api.Fail(c.PutAsJsonAsync("/api/v1/me/profile", new { fullName = "X Y", profileImageUrl = "https://evil.example/x.png" }))).status);
+        await Api.Put(c, "/api/v1/me/profile", new { fullName = "Renamed Admin", removePhoto = true });
+        Assert.Null((await Api.Get(c, "/api/v1/me/profile"))!["profileImageUrl"]?.GetValue<string>());
+
+        // Changing the e-mail needs the current password and resets verification
+        var newEmail = $"new{code.ToLower()}@test.local";
+        Assert.Equal(422, (await Api.Fail(c.PutAsJsonAsync("/api/v1/me/profile", new { fullName = "Renamed Admin", email = newEmail, currentPassword = "wrong" }))).status);
+        var r = await Api.Put(c, "/api/v1/me/profile", new { fullName = "Renamed Admin", email = newEmail, currentPassword = "Admin@12345" });
+        Assert.True(r!["emailChanged"]!.GetValue<bool>());
+        Assert.Equal(newEmail, (await Api.Get(c, "/api/v1/auth/me"))!["email"]!.GetValue<string>());
+        await f.LoginAsync(newEmail, "Admin@12345");
+    }
+
+    [Fact]
     public void Payroll_statutory_calculation_caps_pf_and_skips_esi_above_ceiling()
     {
         var high = HrService.Calculate(new SalaryStructure { Basic = 30000, Hra = 15000, SpecialAllowance = 5000, ProfessionalTax = 200 }, 30, 0);

@@ -1,6 +1,6 @@
 # Overview
 
-Base URL: `/api/v1`. **283 operations** in 32 controllers. Interactive documentation (OpenAPI 3 / Swagger UI) is served at `/swagger` by the running API.
+Base URL: `/api/v1`. **284 operations** in 32 controllers. Interactive documentation (OpenAPI 3 / Swagger UI) is served at `/swagger` by the running API.
 
 ## Conventions
 
@@ -219,6 +219,7 @@ Base URL: `/api/v1`. **283 operations** in 32 controllers. Interactive documenta
 | GET | `/api/v1/me/menu` |  |
 | GET | `/api/v1/me/preferences` |  |
 | PUT | `/api/v1/me/preferences` |  |
+| GET | `/api/v1/me/profile` |  |
 | PUT | `/api/v1/me/profile` |  |
 
 # Notifications

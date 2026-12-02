@@ -84,7 +84,6 @@ function CommandPalette({ menu, open, onClose }: { menu: MenuItem[]; open: boole
   useEffect(() => { if (open) { setQ(''); setActive(0) } }, [open])
   if (!open) return null
   const go = (m?: MenuItem) => { if (!m) return; navigate(m.route); onClose() }
-  let lastGroup = ''
   return (
     <div className="cmdk" onMouseDown={(e) => e.target === e.currentTarget && onClose()} role="dialog" aria-label="Search modules">
       <div className="cmdk-panel">
@@ -102,8 +101,7 @@ function CommandPalette({ menu, open, onClose }: { menu: MenuItem[]; open: boole
         <div className="cmdk-list">
           {results.length === 0 && <div className="text-center text-secondary small py-4">No results for “{q}”.</div>}
           {results.map((m, i) => {
-            const header = m.group !== lastGroup ? <div className="cmdk-group">{m.group}</div> : null
-            lastGroup = m.group
+            const header = i === 0 || results[i - 1].group !== m.group ? <div className="cmdk-group">{m.group}</div> : null
             return <div key={m.code}>{header}<div className={`cmdk-item ${i === active ? 'active' : ''}`} onMouseEnter={() => setActive(i)} onClick={() => go(m)}><Icon name={m.icon} size={16} /><span className="flex-grow-1">{m.label}</span>{i === active && <CornerDownLeft size={14} />}</div></div>
           })}
         </div>
@@ -140,7 +138,12 @@ export default function AppLayout() {
     for (const m of menu) g.set(m.group, [...(g.get(m.group) ?? []), m])
     return [...g.entries()]
   }, [menu])
-  const current = useMemo(() => [...menu].sort((a, b) => b.route.length - a.route.length).find((m) => location.pathname === m.route || location.pathname.startsWith(m.route + '/')), [menu, location.pathname])
+  const current = useMemo<MenuItem | undefined>(() => {
+    if (/\/profile$/.test(location.pathname)) return { code: 'profile', label: 'My profile', group: 'Account', route: location.pathname, icon: 'UserRound', order: 0, actions: '' }
+    // Root routes (/app, /root) only match exactly; deeper routes match by the longest prefix.
+    return [...menu].sort((a, b) => b.route.length - a.route.length)
+      .find((m) => location.pathname === m.route || (m.route !== '/app' && m.route !== '/root' && location.pathname.startsWith(m.route + '/')))
+  }, [menu, location.pathname])
   const toggleGroup = (g: string) => {
     const next = closedGroups.includes(g) ? closedGroups.filter((x) => x !== g) : [...closedGroups, g]
     setClosedGroups(next)
@@ -162,7 +165,7 @@ export default function AppLayout() {
         </div>
         <nav className="sb-nav">
           {groups.map(([group, items]) => {
-            const isClosed = closedGroups.includes(group) && !items.some((m) => m === current)
+            const isClosed = closedGroups.includes(group) && !items.some((m) => m.code === current?.code)
             return (
               <div key={group} className={`sb-group ${isClosed ? 'collapsed' : ''}`}>
                 <button type="button" className="sb-group-title" onClick={() => toggleGroup(group)} aria-expanded={!isClosed}><span>{group}</span><ChevronDown size={13} /></button>

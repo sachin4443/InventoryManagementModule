@@ -374,13 +374,30 @@ Reports always respect the organisation boundary, the user's warehouse restricti
 
 ![Email & SMS settings](shot:email-sms-settings)
 
-# 32. Theme and Personalisation
+# 32. Profile, Theme and Personalisation
 
-Each user can choose light or dark mode, a personal theme colour, sidebar collapsed / expanded, dashboard widgets, table density (compact / normal / comfortable), language and date format, and notification channels (in-app, email, SMS) on **Profile & preferences**. Preferences are stored in the database and follow the user to any device. The profile page also changes the password and lists / signs out active sessions.
+**Navigation.** The light sidebar groups modules by area; click a group title to fold it, and use the button in the header (or *Preferences › Sidebar*) to collapse the sidebar to icons. Press **Ctrl K** (⌘K on Mac) or click *Search or jump to…* to open the command palette and jump to any module you have access to. The header also holds the **light / dark switch**, notifications and your user menu.
+
+**My profile** (user menu › *My profile*) has four tabs:
+
+* **Profile** – full name, mobile number, email address and (for employees) address. Upload a profile photo by browsing or drag-and-drop (PNG, JPG, WEBP or GIF, up to 2 MB); the photo is shown as a preview and only stored when you click **Save changes**. *Remove* deletes the current photo. Changing the email address asks for your current password and the new address must be verified again. Name, mobile, email and photo are kept in sync with your employee record.
+* **Password & security** – change the password (with live strength check), send the email verification link, see and sign out active sessions and review recent sign-ins.
+* **Preferences** – light or dark theme, personal accent colour, table density, sidebar mode, language, date format and notification channels (in-app, email, SMS).
+* **Account** – username, account type, roles, organisation, member since, last sign-in and employee details.
+
+Light is the default theme. The selected theme applies to every screen (sidebar, header, cards, tables, forms, dropdowns, modals and charts), is stored in your profile and in the browser, and is restored after a refresh or the next sign-in.
+
+![Profile photo preview before saving](shot:profile-edit-photo-preview)
+
+![My profile](shot:profile)
+
+![Password and security](shot:profile-security)
 
 ![Preferences in dark mode](shot:preferences-dark-mode)
 
 ![Dashboard in dark mode](shot:dashboard-dark)
+
+![Product list in dark mode](shot:products-dark)
 
 The interface is responsive: on phones the sidebar becomes a slide-in menu, tables turn into cards and forms stack vertically.
 

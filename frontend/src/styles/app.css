@@ -612,3 +612,5 @@ dl.kv dd { font-weight: 500; }
 .welcome { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem; }
 .welcome h1 { font-size: 1.43rem; font-weight: 600; letter-spacing: -.025em; margin: 0; }
 .welcome p { color: var(--text-2); margin: .25rem 0 0; }
+a { color: var(--primary); }
+a.text-body, a.text-reset { color: inherit; }

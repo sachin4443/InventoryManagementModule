@@ -193,7 +193,7 @@ test('complete acceptance workflow with documentation screenshots', async ({ pag
 
   // ---------- Step 9-10: organisation admin, branding ----------
   await login(page, ADMIN.user, ADMIN.pass)
-  await expect(page.locator('h1')).toContainText('Acme Traders')
+  await expect(page.locator('.welcome')).toContainText('Acme Traders')
   const api = await apiFor(page, request)
   await page.goto('/app/branding')
   // Build a logo image from real rendered HTML
@@ -627,9 +627,29 @@ test('complete acceptance workflow with documentation screenshots', async ({ pag
   await page.goto('/app/batches'); await shot(page, 'batches-expiry')
   await page.goto('/app/reorder'); await shot(page, 'reorder-alerts')
   await page.goto('/app'); await page.waitForLoadState('networkidle'); await page.waitForTimeout(1200); await shot(page, 'organisation-dashboard')
-  await page.goto('/app/profile'); await page.locator('select').first().selectOption('dark'); await page.waitForTimeout(800); await shot(page, 'preferences-dark-mode')
+  // Profile: edit details and upload a photo (preview before saving), verify it persists and appears in the header
+  await page.goto('/app/profile'); await page.waitForLoadState('networkidle')
+  await page.fill('#p-mobile', '+91 98200 12345')
+  await page.locator('input[aria-label="Choose profile photo"]').setInputFiles(logoPath)
+  await expect(page.locator('text=New photo selected')).toBeVisible()
+  await shot(page, 'profile-edit-photo-preview')
+  await page.click('button:has-text("Save changes")')
+  await expect(page.locator('.Toastify__toast', { hasText: 'Profile saved' })).toBeVisible()
+  await page.reload(); await page.waitForLoadState('networkidle')
+  await expect(page.locator('#p-mobile')).toHaveValue('+91 98200 12345')
+  await expect(page.locator('.user-chip .avatar img')).toBeVisible()
+  await shot(page, 'profile')
+  await page.goto('/app/profile?tab=security'); await page.waitForLoadState('networkidle'); await page.fill('#pw-newPassword', 'Weak'); await shot(page, 'profile-security')
+  await page.goto('/app/profile?tab=preferences'); await page.waitForLoadState('networkidle')
+  await page.click('button.theme-card:has-text("Dark")'); await page.waitForTimeout(800)
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'))).toBe('dark')
+  await shot(page, 'preferences-dark-mode')
   await page.goto('/app'); await page.waitForTimeout(1200); await shot(page, 'dashboard-dark')
-  await page.goto('/app/profile'); await page.locator('select').first().selectOption('light'); await page.waitForTimeout(500)
+  await page.goto('/app/products'); await page.waitForLoadState('networkidle'); await shot(page, 'products-dark')
+  await page.reload(); await page.waitForLoadState('networkidle')
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'))).toBe('dark') // persists after refresh
+  await page.click('button[aria-label="Light theme"]'); await page.waitForTimeout(600)
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'))).toBe('light')
 
   // ---------- Step 23: tenant isolation ----------
   const globexLogin = await request.post('/api/v1/auth/login', { data: { usernameOrEmail: 'globex.admin', password: 'Globex@12345' } })
@@ -658,7 +678,7 @@ test('complete acceptance workflow with documentation screenshots', async ({ pag
   const key = await rootApi2.post('/root/licences', { organisationId: orgId, planId: biz.id, seats: { FINANCE: 2, HRMS: 2 } })
   await logout(page)
   await login(page, ADMIN.user, ADMIN.pass)
-  await expect(page.locator('.alert-danger', { hasText: 'Subscription Expired' })).toBeVisible()
+  await expect(page.locator('.app-banner.danger', { hasText: 'Subscription Expired' })).toBeVisible()
   await shot(page, 'subscription-expired-banner')
   const blocked = await (await apiFor(page, request)).post('/masters/brands', { name: 'Blocked' }).catch((e: Error) => e.message)
   expect(String(blocked)).toContain('402')

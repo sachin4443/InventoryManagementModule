@@ -211,29 +211,30 @@ function Security({ profile, onSaved }: { profile: any; onSaved: () => Promise<v
 }
 
 // ---------------- Preferences ----------------
+function ThemeCard({ mode, current, onPick }: { mode: 'light' | 'dark'; current: string; onPick: (m: 'light' | 'dark') => void }) {
+  const dark = mode === 'dark'
+  const c = dark ? { bg: '#0a0a0c', s: '#121215', l: '#26262d', m: '#1d1d22' } : { bg: '#f7f7f9', s: '#ffffff', l: '#e8e8ed', m: '#f3f3f6' }
+  return (
+    <button type="button" className={`theme-card ${current === mode ? 'active' : ''}`} onClick={() => onPick(mode)} aria-pressed={current === mode}>
+      <div className="preview" style={{ background: c.bg, border: `1px solid ${c.l}` }}>
+        <div className="s" style={{ background: c.s, border: `1px solid ${c.l}` }} />
+        <div className="m" style={{ background: c.s, border: `1px solid ${c.l}` }}><i style={{ background: 'var(--app-primary)', width: '45%' }} /><i style={{ background: c.m }} /><i style={{ background: c.m, width: '70%' }} /></div>
+      </div>
+      <div className="name">{dark ? <Moon size={13} /> : <Sun size={13} />}{dark ? 'Dark' : 'Light'}{current === mode && <Check size={13} className="ms-auto text-primary" />}</div>
+    </button>
+  )
+}
+
 function Preferences() {
   const { preferences, savePreferences } = useAuth()
   if (!preferences) return <Skeleton />
   const notif = (() => { try { return JSON.parse(preferences.notificationPrefsJson) } catch { return { inApp: true, email: true, sms: false } } })()
   const save = (p: any) => savePreferences(p).then(() => toast.success('Preference saved', { autoClose: 1200 })).catch(applyServerErrors)
-  const ThemeCard = ({ mode }: { mode: 'light' | 'dark' }) => {
-    const dark = mode === 'dark'
-    const c = dark ? { bg: '#0a0a0c', s: '#121215', l: '#26262d', m: '#1d1d22' } : { bg: '#f7f7f9', s: '#ffffff', l: '#e8e8ed', m: '#f3f3f6' }
-    return (
-      <button type="button" className={`theme-card ${preferences.theme === mode ? 'active' : ''}`} onClick={() => save({ theme: mode })} aria-pressed={preferences.theme === mode}>
-        <div className="preview" style={{ background: c.bg, border: `1px solid ${c.l}` }}>
-          <div className="s" style={{ background: c.s, border: `1px solid ${c.l}` }} />
-          <div className="m" style={{ background: c.s, border: `1px solid ${c.l}` }}><i style={{ background: 'var(--app-primary)', width: '45%' }} /><i style={{ background: c.m }} /><i style={{ background: c.m, width: '70%' }} /></div>
-        </div>
-        <div className="name">{dark ? <Moon size={13} /> : <Sun size={13} />}{dark ? 'Dark' : 'Light'}{preferences.theme === mode && <Check size={13} className="ms-auto text-primary" />}</div>
-      </button>
-    )
-  }
   const row = (title: string, desc: string, control: React.ReactNode) => <div className="settings-row"><div className="min-w-0"><div className="title">{title}</div><div className="desc">{desc}</div></div><div className="flex-shrink-0">{control}</div></div>
   return (
     <div className="row g-3">
       <div className="col-lg-7"><div className="card"><div className="card-header">Appearance</div><div className="card-body py-1">
-        <div className="settings-row align-items-start flex-wrap"><div><div className="title">Theme</div><div className="desc">Applies to the whole application on every device you sign in to.</div></div><div className="theme-cards"><ThemeCard mode="light" /><ThemeCard mode="dark" /></div></div>
+        <div className="settings-row align-items-start flex-wrap"><div><div className="title">Theme</div><div className="desc">Applies to the whole application on every device you sign in to.</div></div><div className="theme-cards"><ThemeCard mode="light" current={preferences.theme} onPick={(m) => save({ theme: m })} /><ThemeCard mode="dark" current={preferences.theme} onPick={(m) => save({ theme: m })} /></div></div>
         {row('Accent colour', 'Personal accent; leave on the organisation colour to follow branding.', <div className="d-flex gap-2 align-items-center"><input type="color" className="form-control form-control-color" value={preferences.themeColor ?? '#4f46e5'} onChange={(e) => save({ themeColor: e.target.value })} aria-label="Accent colour" /><button className="btn btn-light btn-sm" onClick={() => save({ themeColor: null })}>Reset</button></div>)}
         {row('Table density', 'Row spacing in lists and tables.', <select className="form-select form-select-sm" value={preferences.tableDensity} onChange={(e) => save({ tableDensity: e.target.value })}><option value="compact">Compact</option><option value="normal">Default</option><option value="comfortable">Comfortable</option></select>)}
         {row('Sidebar', 'Start with the navigation expanded or collapsed to icons.', <select className="form-select form-select-sm" value={preferences.sidebarCollapsed ? '1' : '0'} onChange={(e) => save({ sidebarCollapsed: e.target.value === '1' })}><option value="0">Expanded</option><option value="1">Collapsed</option></select>)}
