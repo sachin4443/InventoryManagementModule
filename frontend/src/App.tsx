@@ -10,7 +10,8 @@ export default function App() {
       <AuthProvider>
         <ConfirmProvider>
           <AppRoutes />
-          <ToastContainer position="top-right" autoClose={3500} newestOnTop pauseOnFocusLoss={false} />
+          {/* Global notification behaviour; per-type durations are set in utils/notify.ts */}
+          <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} pauseOnHover closeButton closeOnClick={false} draggable newestOnTop limit={5} pauseOnFocusLoss={false} />
         </ConfirmProvider>
       </AuthProvider>
     </BrowserRouter>

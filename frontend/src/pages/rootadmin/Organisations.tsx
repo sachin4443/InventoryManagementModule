@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { toast } from 'react-toastify'
+import { toast } from '../../utils/notify'
 import { api } from '../../api/client'
 import { DataTable } from '../../components/DataTable'
 import { DynamicForm, ImageUpload, applyServerErrors, type FieldDef } from '../../components/forms'

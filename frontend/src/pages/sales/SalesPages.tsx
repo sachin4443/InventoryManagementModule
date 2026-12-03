@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { toast } from 'react-toastify'
+import { toast } from '../../utils/notify'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
 import { Camera, Minus, Plus, Printer, ScanBarcode, Trash2 } from 'lucide-react'

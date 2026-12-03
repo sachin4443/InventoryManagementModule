@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { toast } from 'react-toastify'
+import { toast } from '../../utils/notify'
 import { BadgeCheck, Camera, Check, Eye, EyeOff, ImageUp, Laptop, Mail, Moon, ShieldCheck, Sun, Trash2 } from 'lucide-react'
 import { api } from '../../api/client'
 import { useAuth } from '../../contexts/AuthContext'
@@ -229,8 +229,8 @@ function Preferences() {
   const { preferences, savePreferences } = useAuth()
   if (!preferences) return <Skeleton />
   const notif = (() => { try { return JSON.parse(preferences.notificationPrefsJson) } catch { return { inApp: true, email: true, sms: false } } })()
-  const save = (p: any) => savePreferences(p).then(() => toast.success('Preference saved', { autoClose: 1200 })).catch(applyServerErrors)
-  const row = (title: string, desc: string, control: React.ReactNode) => <div className="settings-row"><div className="min-w-0"><div className="title">{title}</div><div className="desc">{desc}</div></div><div className="flex-shrink-0">{control}</div></div>
+  const save = (p: any) => savePreferences(p).then(() => toast.success('Preference saved')).catch(applyServerErrors)
+  const row = (title: string, desc: string, control: React.ReactNode, key?: string) => <div className="settings-row" key={key}><div className="min-w-0"><div className="title">{title}</div><div className="desc">{desc}</div></div><div className="flex-shrink-0">{control}</div></div>
   return (
     <div className="row g-3">
       <div className="col-lg-7"><div className="card"><div className="card-header">Appearance</div><div className="card-body py-1">
@@ -245,7 +245,7 @@ function Preferences() {
           {row('Date format', 'Used in lists, documents and reports.', <select className="form-select form-select-sm" value={preferences.dateFormat ?? ''} onChange={(e) => save({ dateFormat: e.target.value || null })}><option value="">Organisation default</option>{['dd-MM-yyyy', 'dd/MM/yyyy', 'MM/dd/yyyy', 'yyyy-MM-dd', 'dd MMM yyyy'].map((x) => <option key={x}>{x}</option>)}</select>)}
         </div></div>
         <div className="card"><div className="card-header">Notifications</div><div className="card-body py-1">
-          {[['inApp', 'In-app', 'Bell icon and real-time toasts.'], ['email', 'Email', 'Approvals, alerts and reminders by email.'], ['sms', 'SMS', 'Critical alerts by SMS (if configured).']].map(([k, t, d]) => row(t, d, <div className="form-check form-switch m-0"><input type="checkbox" className="form-check-input" checked={!!notif[k]} onChange={(e) => save({ notificationPrefsJson: JSON.stringify({ ...notif, [k]: e.target.checked }) })} aria-label={t} /></div>))}
+          {[['inApp', 'In-app', 'Bell icon and real-time toasts.'], ['email', 'Email', 'Approvals, alerts and reminders by email.'], ['sms', 'SMS', 'Critical alerts by SMS (if configured).']].map(([k, t, d]) => row(t, d, <div className="form-check form-switch m-0"><input type="checkbox" className="form-check-input" checked={!!notif[k]} onChange={(e) => save({ notificationPrefsJson: JSON.stringify({ ...notif, [k]: e.target.checked }) })} aria-label={t} /></div>, k))}
         </div></div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { toast } from 'react-toastify'
+import { toast } from '../../utils/notify'
 import { FileJson, Send } from 'lucide-react'
 import { api } from '../../api/client'
 import { useAuth } from '../../contexts/AuthContext'

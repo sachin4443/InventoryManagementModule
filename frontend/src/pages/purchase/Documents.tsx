@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { toast } from 'react-toastify'
+import { toast } from '../../utils/notify'
 import { FileDown, Plus, Printer, ScanBarcode, Trash2 } from 'lucide-react'
 import { api } from '../../api/client'
 import { useAuth } from '../../contexts/AuthContext'

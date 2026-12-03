@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { toast } from 'react-toastify'
+import { toast } from '../../utils/notify'
 import { api } from '../../api/client'
 import { DataTable } from '../../components/DataTable'
 import { DynamicForm, EntitySelect, applyServerErrors, type FieldDef } from '../../components/forms'

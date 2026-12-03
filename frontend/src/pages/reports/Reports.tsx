@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { toast } from 'react-toastify'
+import { toast } from '../../utils/notify'
 import { FileDown, Play } from 'lucide-react'
 import { api } from '../../api/client'
 import { useAuth } from '../../contexts/AuthContext'

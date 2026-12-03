@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { toast } from 'react-toastify'
+import { toast } from '../../utils/notify'
 import { api } from '../../api/client'
 import { useAuth } from '../../contexts/AuthContext'
 import { DataTable } from '../../components/DataTable'
